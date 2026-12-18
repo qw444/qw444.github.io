@@ -300,6 +300,19 @@
   .admin-tip { margin: 4px 0 14px; font-size: 12.5px; color: var(--muted); line-height: 1.7; }
   .admin-actions { display: flex; gap: 10px; flex-wrap: wrap; }
   .admin-actions .btn { flex: 1; padding: 11px 10px; }
+  .admin-box { max-width: 430px !important; }
+  .admin-sec { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+  .admin-sec h4 { margin: 0 0 8px; font-size: 13.5px; color: #5f4a33; letter-spacing: .5px; }
+  .admin-field { display: block; margin: 0 0 8px; font-size: 11.5px; color: var(--muted); }
+  .admin-field input, .admin-field select {
+    width: 100%; margin-top: 4px; border: 1px solid var(--line-strong); background: #fdf7ea;
+    border-radius: 9px; padding: 8px 9px; font-size: 13px; color: var(--ink); outline: none; font-family: inherit;
+  }
+  .admin-field input:focus, .admin-field select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(156, 43, 35, .08); }
+  .admin-grid2 { display: flex; gap: 8px; }
+  .admin-grid2 .admin-field { flex: 1; min-width: 0; }
+  .admin-ai-status { margin-top: 8px; font-size: 12px; color: var(--muted); line-height: 1.6; min-height: 18px; }
+  .admin-ai-status.on { color: #2f6b3a; }
 
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
@@ -482,7 +495,7 @@
 </div>
 
 <div class="modal hidden" id="adminModal">
-  <div class="modal-box" style="max-width: 380px;">
+  <div class="modal-box admin-box">
     <div class="modal-head">
       <h3>管理员模式</h3>
       <button class="modal-close" id="btnAdminClose" type="button" aria-label="关闭">×</button>
@@ -491,6 +504,34 @@
     <div class="admin-actions">
       <button class="btn primary" id="btnAdminWin" type="button">一键胜利</button>
       <button class="btn primary" id="btnAdminClear" type="button">一键清场</button>
+    </div>
+    <div class="admin-sec">
+      <h4>27B 自动代下</h4>
+      <label class="admin-field">接口地址
+        <input id="adminAiUrl" type="text" autocomplete="off" spellcheck="false" placeholder="https://.../v1">
+      </label>
+      <label class="admin-field">API Key
+        <input id="adminAiKey" type="text" autocomplete="off" spellcheck="false" placeholder="sk-...">
+      </label>
+      <div class="admin-grid2">
+        <label class="admin-field">模型
+          <input id="adminAiModel" type="text" autocomplete="off" spellcheck="false" placeholder="Qwen3.8-27B">
+        </label>
+        <label class="admin-field">思考档位
+          <select id="adminAiEffort">
+            <option value="low">低</option>
+            <option value="medium">中</option>
+            <option value="xhigh">超高</option>
+          </select>
+        </label>
+      </div>
+      <label class="admin-field">每隔多少秒动一步
+        <input id="adminAiInterval" type="number" min="0" max="120" step="1" value="3" inputmode="numeric">
+      </label>
+      <div class="admin-btns">
+        <button class="btn primary" id="btnAdminAI" type="button">开始 AI 代下</button>
+      </div>
+      <div class="admin-ai-status" id="adminAiStatus">未开启</div>
     </div>
   </div>
 </div>
@@ -1230,6 +1271,7 @@
 
   function resetGame() {
     state.gen++;
+    adminAICancelPending();
     state.board = initBoard();
     state.turn = "r";
     state.selected = null;
@@ -1257,6 +1299,7 @@
     if (state.mode === "online") { toast("联网对战不支持悔棋"); return; }
     if (!state.history.length || state.status === "over") return;
     state.gen++;
+    adminAICancelPending();
     var wasThinking = state.thinking;
     state.thinking = false;
     state.hint = null;
@@ -1332,6 +1375,7 @@
   }
   function applyRemoteState(st, silent) {
     if (!st) return;
+    adminAICancelPending();
     state.board = (st.board || initBoard()).slice();
     state.turn = st.turn === "b" ? "b" : "r";
     state.status = st.status || "playing";
@@ -1368,6 +1412,8 @@
       online.pushing = false;
       if (rows && rows[0]) online.room = rows[0];
       renderOnlineUI();
+      scheduleAdminAI();
+      updateAdminAIStatus();
     } catch (e) {
       online.pushing = false;
       online.seq = -1;
@@ -1466,6 +1512,7 @@
   }
   function leaveOnline() {
     stopOnlineLoop();
+    stopAdminAI(true);
     online.code = null; online.side = null; online.seq = 0; online.room = null; online.pushing = false;
     setRoomParam(null);
     if (state.mode === "online") { resetGame(); renderOnlineUI(); }
@@ -1489,6 +1536,8 @@
     }).then(function (rows) {
       if (rows && rows[0]) online.room = rows[0];
       renderOnlineUI();
+      scheduleAdminAI();
+      updateAdminAIStatus();
     }).catch(function () {
       online.pushing = false; online.seq = -1; toast("重开同步失败"); pollRoom();
     });
@@ -1537,7 +1586,7 @@
     else if (online.room) {
       var oppJoined = online.side === "r" ? !!online.room.black_token : !!online.room.red_token;
       if (!oppJoined) status = "等待对手加入…把邀请链接发给朋友";
-      else if (state.turn === online.side) { status = "轮到你了，走棋吧"; ok = true; }
+      else if (state.turn === online.side) { status = adminAI.active ? "轮到你了（AI 代下中）" : "轮到你了，走棋吧"; ok = true; }
       else {
         var oppName = online.side === "r" ? (online.room.black_name || "") : (online.room.red_name || "");
         status = oppName ? "等待 " + oppName + " 走棋…" : "等待对方走棋…";
@@ -1573,6 +1622,7 @@
     updateUserChip();
     hideLoginGate();
     stopOnlineLoop();
+    stopAdminAI(true);
     online.code = null; online.side = null; online.room = null; online.seq = 0; online.pushing = false;
     state.mode = "online";
     resetGame();
@@ -1587,6 +1637,7 @@
   function logoutGuest() {
     if (!confirm("退出当前访客身份？")) return;
     stopOnlineLoop();
+    stopAdminAI(true);
     online.code = null; online.side = null; online.room = null; online.seq = 0; online.pushing = false;
     setRoomParam(null);
     clearGuest();
@@ -1600,6 +1651,32 @@
 
   // ==================== 管理员玩赖模式 ====================
   var ADMIN_PASS = "1234";
+  var ADMIN_AI_DEFAULTS = {
+    baseUrl: "https://analytics.cldmind.cn:16002/v1",
+    apiKey: "sk-8e6008d1ec313e3d90dcb125602b9446",
+    model: "Qwen3.8-27B",
+    effort: "low",
+    interval: 3
+  };
+  var ADMIN_EFFORT_LABELS = { low: "低", medium: "中", xhigh: "超高" };
+  var adminAISettings = (function () {
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem("xq_admin_ai_settings") || "{}") || {}; } catch (e) {}
+    var eff = saved.effort;
+    if (eff !== "low" && eff !== "medium" && eff !== "xhigh") eff = ADMIN_AI_DEFAULTS.effort;
+    var iv = Number(saved.interval);
+    if (!isFinite(iv) || iv < 0) iv = ADMIN_AI_DEFAULTS.interval;
+    if (iv > 120) iv = 120;
+    return {
+      baseUrl: typeof saved.baseUrl === "string" && saved.baseUrl.trim() ? saved.baseUrl.trim() : ADMIN_AI_DEFAULTS.baseUrl,
+      apiKey: typeof saved.apiKey === "string" ? saved.apiKey.trim() : ADMIN_AI_DEFAULTS.apiKey,
+      model: typeof saved.model === "string" && saved.model.trim() ? saved.model.trim() : ADMIN_AI_DEFAULTS.model,
+      effort: eff,
+      interval: Math.round(iv)
+    };
+  })();
+  var adminAI = { active: false, timer: null, busy: false, token: 0 };
+
   function adminMySide() {
     if (state.mode === "online") {
       if (online.side !== "r" && online.side !== "b") return null;
@@ -1626,6 +1703,8 @@
       return;
     }
     closeAdminLogin();
+    fillAdminAIForm();
+    updateAdminAIStatus();
     document.getElementById("adminModal").classList.remove("hidden");
   }
   function closeAdminModal() {
@@ -1645,6 +1724,7 @@
     var me = adminCheckReady();
     if (!me) { closeAdminModal(); return; }
     state.gen++;
+    adminAICancelPending();
     state.status = "over";
     state.winner = me;
     state.reason = "管理员胜利";
@@ -1662,6 +1742,7 @@
   function adminClearNow() {
     var me = adminCheckReady();
     if (!me) { closeAdminModal(); return; }
+    pushHistory();
     for (var i = 0; i < 90; i++) {
       var p = state.board[i];
       if (p && p[0] !== me && p[1] !== "k") {
@@ -1670,19 +1751,238 @@
       }
     }
     state.gen++;
-    state.status = "over";
-    state.winner = me;
-    state.reason = "一键清场";
-    state.check = false;
+    adminAICancelPending();
     state.thinking = false;
     state.selected = null;
     state.legal = [];
     state.hint = null;
+    state.status = "playing";
+    state.winner = null;
+    state.reason = "";
+    state.check = isKingAttacked(state.board, state.turn);
+    var nextMoves = allLegalMoves(state.board, state.turn);
+    if (!nextMoves.length) {
+      state.status = "over";
+      state.winner = other(state.turn);
+      state.reason = state.check ? "将死" : "困毙";
+      state.check = false;
+    }
     closeAdminModal();
     updateUI();
     beep(me === "r" ? 660 : 440, 0.22, 0.06);
-    toast("敌方棋子已清空，只剩老将");
-    if (state.mode === "online") onlinePushState();
+    if (state.status === "over") toast("敌方棋子已清空，只剩老将，已形成" + state.reason);
+    else toast("敌方棋子已清空，只剩老将，继续下棋");
+    if (state.mode === "online") { onlinePushState(); return; }
+    if (state.mode === "ai" && state.status === "playing" && state.turn === state.aiColor) scheduleAI();
+  }
+
+  // ---------- 27B 自动代下 ----------
+  function fillAdminAIForm() {
+    var u = document.getElementById("adminAiUrl");
+    if (!u) return;
+    u.value = adminAISettings.baseUrl;
+    document.getElementById("adminAiKey").value = adminAISettings.apiKey;
+    document.getElementById("adminAiModel").value = adminAISettings.model;
+    document.getElementById("adminAiEffort").value = adminAISettings.effort;
+    document.getElementById("adminAiInterval").value = adminAISettings.interval;
+  }
+  function readAdminAIForm() {
+    var u = document.getElementById("adminAiUrl");
+    if (!u) return;
+    adminAISettings.baseUrl = String(u.value || "").trim() || ADMIN_AI_DEFAULTS.baseUrl;
+    adminAISettings.apiKey = String(document.getElementById("adminAiKey").value || "").trim();
+    adminAISettings.model = String(document.getElementById("adminAiModel").value || "").trim() || ADMIN_AI_DEFAULTS.model;
+    var eff = document.getElementById("adminAiEffort").value;
+    adminAISettings.effort = (eff === "medium" || eff === "xhigh") ? eff : "low";
+    var iv = parseInt(document.getElementById("adminAiInterval").value, 10);
+    if (!isFinite(iv) || iv < 0) iv = 0;
+    if (iv > 120) iv = 120;
+    adminAISettings.interval = iv;
+    try { localStorage.setItem("xq_admin_ai_settings", JSON.stringify(adminAISettings)); } catch (e) {}
+    updateAdminAIStatus();
+  }
+  function updateAdminAIStatus() {
+    var el = document.getElementById("adminAiStatus");
+    var btn = document.getElementById("btnAdminAI");
+    if (btn) btn.textContent = adminAI.active ? "停止 AI 代下" : "开始 AI 代下";
+    if (!el) return;
+    el.classList.toggle("on", !!adminAI.active);
+    if (!adminAI.active) { el.textContent = "未开启"; return; }
+    var label = ADMIN_EFFORT_LABELS[adminAISettings.effort] || adminAISettings.effort;
+    if (state.status !== "playing") { el.textContent = "已开启（" + label + "）· 本局结束，重开后继续"; return; }
+    if (state.mode === "online") {
+      if (!online.code) { el.textContent = "已开启（" + label + "）· 进入房间后自动代下"; return; }
+      if (online.side !== "r" && online.side !== "b") { el.textContent = "已开启（" + label + "）· 观战不代下"; return; }
+    }
+    if (state.mode === "ai" && state.turn === state.aiColor) { el.textContent = "已开启（" + label + "）· 等电脑走棋"; return; }
+    var me = adminMySide();
+    if (!me || state.turn !== me) { el.textContent = "已开启（" + label + "）· 等对方走棋"; return; }
+    if (adminAI.busy) { el.textContent = "已开启（" + label + "）· 27B 正在思考…"; return; }
+    if (adminAI.timer) { el.textContent = "已开启（" + label + "）· 轮到你了，准备代下"; return; }
+    el.textContent = "已开启（" + label + "）· 轮到你了";
+  }
+  function adminAICancelPending() {
+    if (adminAI.timer) { clearTimeout(adminAI.timer); adminAI.timer = null; }
+    adminAI.token++;
+    adminAI.busy = false;
+  }
+  function stopAdminAI(silent) {
+    var was = adminAI.active;
+    adminAI.active = false;
+    adminAICancelPending();
+    updateAdminAIStatus();
+    if (was && !silent) toast("AI 代下已停止");
+  }
+  function toggleAdminAI() {
+    if (adminAI.active) {
+      stopAdminAI(false);
+      updateUI();
+      return;
+    }
+    readAdminAIForm();
+    if (!adminAISettings.apiKey) { toast("请先填 API Key"); return; }
+    adminAI.active = true;
+    adminAI.token++;
+    updateAdminAIStatus();
+    closeAdminModal();
+    toast("AI 代下已开启（" + (ADMIN_EFFORT_LABELS[adminAISettings.effort] || adminAISettings.effort) + "，每 " + adminAISettings.interval + " 秒一步）");
+    updateUI();
+  }
+  function scheduleAdminAI() {
+    if (!adminAI.active) return;
+    if (adminAI.timer || adminAI.busy) return;
+    if (state.status !== "playing") return;
+    if (state.mode === "online") {
+      if (!online.code || (online.side !== "r" && online.side !== "b")) return;
+      if (online.pushing) return;
+    }
+    if (state.mode === "ai" && state.turn === state.aiColor) return;
+    var me = adminMySide();
+    if (!me || state.turn !== me) return;
+    var token = ++adminAI.token;
+    var wait = Math.max(0, Number(adminAISettings.interval) || 0) * 1000;
+    adminAI.timer = setTimeout(function () {
+      adminAI.timer = null;
+      if (token !== adminAI.token || !adminAI.active) return;
+      if (state.status !== "playing" || state.turn !== me) return;
+      if (state.mode === "online" && (!online.code || online.pushing)) return;
+      adminAI.busy = true;
+      updateAdminAIStatus();
+      updateUI();
+      adminAIPlayTurn(token, me);
+    }, wait);
+    updateAdminAIStatus();
+  }
+  function adminBoardFen() {
+    var rows = [];
+    for (var r = 0; r < 10; r++) {
+      var row = "", empty = 0;
+      for (var c = 0; c < 9; c++) {
+        var p = state.board[idxOf(r, c)];
+        if (!p) { empty++; continue; }
+        if (empty) { row += empty; empty = 0; }
+        row += p[0] === "r" ? p[1].toUpperCase() : p[1];
+      }
+      if (empty) row += empty;
+      rows.push(row);
+    }
+    return rows.join("/") + " " + (state.turn === "r" ? "w" : "b");
+  }
+  function adminMovesText(side, moves) {
+    return moves.map(function (m, i) {
+      var p = state.board[m.from];
+      var cap = state.board[m.to];
+      return i + ":" + NAMES[p[0]][p[1]] + " " + rowOf(m.from) + colOf(m.from) + "-" + rowOf(m.to) + colOf(m.to) + (cap ? "吃" : "");
+    }).join("\n");
+  }
+  function buildAdminAIPrompt(side, moves, retryNote) {
+    var sideName = side === "r" ? "红方" : "黑方";
+    return "中国象棋，轮到" + sideName + "走棋。\n" +
+      "局面FEN（从上到下，黑方在上；大写红子，小写黑子）：" + adminBoardFen() + "\n" +
+      "合法走法（编号:棋子 起点-终点，吃=吃子）：\n" + adminMovesText(side, moves) +
+      "\n\n凭第一感立即选一步，禁止长考，只输出 JSON：{\"move\":编号}。不要解释，不要输出别的文字。" +
+      (retryNote ? "\n" + retryNote : "");
+  }
+  function adminChatUrl() {
+    var base = String(adminAISettings.baseUrl || "").trim().replace(/\/+$/, "");
+    if (/\/chat\/completions$/i.test(base)) return base;
+    return base + "/chat/completions";
+  }
+  async function adminAIChat(prompt) {
+    var ctrl = new AbortController();
+    var to = setTimeout(function () { ctrl.abort(); }, 90000);
+    try {
+      var res = await fetch(adminChatUrl(), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + adminAISettings.apiKey },
+        body: JSON.stringify({
+          model: adminAISettings.model || "Qwen3.8-27B",
+          messages: [
+            { role: "system", content: "你是中国象棋快手，快速从合法走法里选一步，禁止长考，只输出 JSON：{\"move\":编号}。" },
+            { role: "user", content: prompt }
+          ],
+          reasoning_effort: adminAISettings.effort || "low",
+          max_tokens: adminAISettings.effort === "xhigh" ? 8192 : 4096,
+          stream: false
+        }),
+        signal: ctrl.signal
+      });
+      var text = await res.text();
+      if (!res.ok) throw new Error("HTTP " + res.status + " " + text.slice(0, 90));
+      var data = JSON.parse(text);
+      var msg = data && data.choices && data.choices[0] && data.choices[0].message;
+      return (msg && (msg.content || "")) || "";
+    } catch (e) {
+      if (e && e.name === "AbortError") throw new Error("27B 请求超时");
+      throw e;
+    } finally { clearTimeout(to); }
+  }
+  function parseAdminAIMove(text, moves) {
+    var s = String(text || "").trim();
+    var m = /["']?move["']?\s*[:：]\s*["']?(\d+)/i.exec(s);
+    if (!m && /^\d+$/.test(s)) m = [null, s];
+    if (!m) return null;
+    var idx = parseInt(m[1], 10);
+    if (!isFinite(idx) || idx < 0 || idx >= moves.length) return null;
+    return moves[idx];
+  }
+  async function askAdminAIMove(side, moves) {
+    for (var attempt = 0; attempt < 2; attempt++) {
+      var note = attempt ? "上次没有返回有效编号；必须只输出 {\"move\":编号}，编号在 0 到 " + (moves.length - 1) + " 之间。" : "";
+      var content = await adminAIChat(buildAdminAIPrompt(side, moves, note));
+      var mv = parseAdminAIMove(content, moves);
+      if (mv) return mv;
+    }
+    throw new Error("27B 没返回有效走法");
+  }
+  async function adminAIPlayTurn(token, side) {
+    var moves = allLegalMoves(state.board, side);
+    if (!moves.length) {
+      adminAI.busy = false;
+      updateAdminAIStatus();
+      updateUI();
+      return;
+    }
+    var mv = null;
+    try {
+      mv = await askAdminAIMove(side, moves);
+    } catch (e) {
+      mv = null;
+    }
+    if (token !== adminAI.token || !adminAI.active) return;
+    if (state.status !== "playing" || state.turn !== side) {
+      adminAI.busy = false;
+      updateAdminAIStatus();
+      return;
+    }
+    adminAI.busy = false;
+    if (!mv) {
+      mv = findBestMove(state.board, side, 2);
+      if (!mv) { toast("AI 没有可走的棋"); updateAdminAIStatus(); return; }
+      toast("27B 请求失败，已用本地棋力代下");
+    }
+    state.hint = null;
+    playMove(mv.from, mv.to);
   }
 
   // ==================== 界面更新 ====================
@@ -1697,6 +1997,8 @@
       st.textContent = (state.winner === "r" ? "红方" : "黑方") + "胜 · " + state.reason;
     } else if (state.thinking) {
       st.textContent = "黑方思考中…";
+    } else if (adminAI.active && state.turn === adminMySide() && (adminAI.busy || adminAI.timer)) {
+      st.textContent = (state.turn === "r" ? "红方" : "黑方") + (state.check ? "被将军！" : "") + (adminAI.busy ? " AI 代下思考中…" : " AI 代下准备中…");
     } else if (state.check) {
       st.textContent = (state.turn === "r" ? "红方" : "黑方") + "被将军！";
     } else {
@@ -1765,6 +2067,8 @@
     }
 
     draw();
+    scheduleAdminAI();
+    updateAdminAIStatus();
   }
 
   // ==================== 事件绑定 ====================
@@ -1826,6 +2130,13 @@
     });
     document.getElementById("btnAdminWin").addEventListener("click", adminWinNow);
     document.getElementById("btnAdminClear").addEventListener("click", adminClearNow);
+    ["adminAiUrl", "adminAiKey", "adminAiModel", "adminAiEffort", "adminAiInterval"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("input", readAdminAIForm);
+      el.addEventListener("change", readAdminAIForm);
+    });
+    document.getElementById("btnAdminAI").addEventListener("click", toggleAdminAI);
 
     document.getElementById("btnRules").addEventListener("click", function () {
       document.getElementById("rulesModal").classList.remove("hidden");
@@ -1851,6 +2162,7 @@
       if (mode === state.mode) return;
       if (state.mode === "online") {
         stopOnlineLoop();
+        stopAdminAI(true);
         online.code = null; online.side = null; online.room = null; online.seq = 0; online.pushing = false;
         setRoomParam(null);
       }
@@ -1879,8 +2191,10 @@
   }
 
   // 暴露给调试/测试（仅在控制台可见）
-  window.__xiangqi = { state: state, initBoard: initBoard, pseudoMoves: pseudoMoves, legalMovesFor: legalMovesFor, allLegalMoves: allLegalMoves, isKingAttacked: isKingAttacked, findBestMove: findBestMove };
+  window.__xiangqi = { state: state, initBoard: initBoard, pseudoMoves: pseudoMoves, legalMovesFor: legalMovesFor, allLegalMoves: allLegalMoves, isKingAttacked: isKingAttacked, findBestMove: findBestMove, adminAI: adminAI, adminAISettings: adminAISettings };
 
+  fillAdminAIForm();
+  updateAdminAIStatus();
   bindEvents();
   resizeCanvas();
   updateUserChip();
