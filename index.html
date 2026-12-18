@@ -347,6 +347,11 @@
   .admin-grid2 .admin-field { flex: 1; min-width: 0; }
   .admin-ai-status { margin-top: 8px; font-size: 12px; color: var(--muted); line-height: 1.6; min-height: 18px; }
   .admin-ai-status.on { color: #2f6b3a; }
+  .admin-piece-sub { margin: 8px 0 6px; font-size: 12px; color: var(--muted); }
+  .admin-piece-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .admin-piece-list .btn { flex: none; padding: 7px 10px; font-size: 12.5px; }
+  .admin-piece-list .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .admin-piece-empty { font-size: 12px; color: var(--muted); padding: 3px 0; line-height: 1.6; }
 
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
@@ -554,6 +559,13 @@
     <div class="admin-actions">
       <button class="btn primary" id="btnAdminWin" type="button">一键胜利</button>
       <button class="btn primary" id="btnAdminClear" type="button">一键清场</button>
+    </div>
+    <div class="admin-sec">
+      <h4>棋子操作</h4>
+      <div class="admin-piece-sub">删除对方棋子（将帅保留）</div>
+      <div class="admin-piece-list" id="adminEnemyList"></div>
+      <div class="admin-piece-sub">复活己方棋子（放回原位）</div>
+      <div class="admin-piece-list" id="adminReviveList"></div>
     </div>
     <div class="admin-sec">
       <h4>27B 自动代下</h4>
@@ -2143,6 +2155,7 @@
     }
     closeAdminLogin();
     fillAdminAIForm();
+    renderAdminPieceTools();
     updateAdminAIStatus();
     document.getElementById("adminModal").classList.remove("hidden");
   }
@@ -2214,6 +2227,129 @@
     else toast("敌方棋子已清空，只剩老将，继续下棋");
     if (state.mode === "online") { onlinePushState(); return; }
     if (state.mode === "ai" && state.status === "playing" && state.turn === state.aiColor) scheduleAI();
+  }
+
+  var ADMIN_ORIGINS = (function () {
+    var map = { r: {}, b: {} };
+    var back = ["r", "n", "b", "a", "k", "a", "b", "n", "r"];
+    ["r", "b"].forEach(function (color) {
+      var backRow = color === "r" ? 9 : 0;
+      back.forEach(function (t, c) {
+        if (!map[color][t]) map[color][t] = [];
+        map[color][t].push(idxOf(backRow, c));
+      });
+      map[color].c = [];
+      [1, 7].forEach(function (c) { map[color].c.push(idxOf(color === "r" ? 7 : 2, c)); });
+      map[color].p = [];
+      [0, 2, 4, 6, 8].forEach(function (c) { map[color].p.push(idxOf(color === "r" ? 6 : 3, c)); });
+    });
+    return map;
+  })();
+
+  function adminFindReviveSquare(me, type) {
+    var list = (ADMIN_ORIGINS[me] && ADMIN_ORIGINS[me][type]) || [];
+    for (var i = 0; i < list.length; i++) {
+      if (!state.board[list[i]]) return list[i];
+    }
+    return -1;
+  }
+  function renderAdminPieceTools() {
+    var enemyList = document.getElementById("adminEnemyList");
+    var reviveList = document.getElementById("adminReviveList");
+    if (!enemyList || !reviveList) return;
+    var me = adminMySide();
+    if (!me) {
+      enemyList.innerHTML = '<span class="admin-piece-empty">请先进入对局</span>';
+      reviveList.innerHTML = '<span class="admin-piece-empty">请先进入对局</span>';
+      return;
+    }
+    if (state.status !== "playing") {
+      enemyList.innerHTML = '<span class="admin-piece-empty">本局已结束，重开后再使用</span>';
+      reviveList.innerHTML = '<span class="admin-piece-empty">本局已结束，重开后再使用</span>';
+      return;
+    }
+    var enemies = [];
+    for (var i = 0; i < 90; i++) {
+      var p = state.board[i];
+      if (p && p[0] !== me && p[1] !== "k") enemies.push({ idx: i, p: p });
+    }
+    if (!enemies.length) {
+      enemyList.innerHTML = '<span class="admin-piece-empty">对方没有可删除的棋子（将帅保留）</span>';
+    } else {
+      enemyList.innerHTML = enemies.map(function (o) {
+        return '<button class="btn admin-piece-btn" type="button" data-admin-del="' + o.idx + '">' +
+          pieceChar(o.p) + " " + coordText(o.idx) + "</button>";
+      }).join("");
+    }
+    var lostOwner = state.captured[other(me)] || [];
+    var counts = {}, order = [];
+    lostOwner.forEach(function (p) {
+      if (!p || p[0] !== me) return;
+      if (!counts[p[1]]) { counts[p[1]] = 0; order.push(p[1]); }
+      counts[p[1]]++;
+    });
+    if (!order.length) {
+      reviveList.innerHTML = '<span class="admin-piece-empty">暂无被吃的己方棋子</span>';
+    } else {
+      reviveList.innerHTML = order.map(function (t) {
+        var dest = adminFindReviveSquare(me, t);
+        var label = NAMES[me][t] + (counts[t] > 1 ? " ×" + counts[t] : "") + " → " + (dest >= 0 ? coordText(dest) : "原位被占");
+        return '<button class="btn admin-piece-btn" type="button" data-admin-revive="' + t + '"' + (dest < 0 ? " disabled" : "") + ">" + label + "</button>";
+      }).join("");
+    }
+  }
+  function adminAfterBoardEdit(me, msg, soundKind) {
+    state.gen++;
+    adminAICancelPending();
+    state.thinking = false;
+    state.selected = null;
+    state.legal = [];
+    state.hint = null;
+    state.status = "playing";
+    state.winner = null;
+    state.reason = "";
+    state.check = isKingAttacked(state.board, state.turn);
+    var nextMoves = allLegalMoves(state.board, state.turn);
+    if (!nextMoves.length) {
+      state.status = "over";
+      state.winner = other(state.turn);
+      state.reason = state.check ? "将死" : "困毙";
+      state.check = false;
+    }
+    updateUI();
+    if (state.status === "over") playEndSound(state.winner, state.reason);
+    else playMoveSound(soundKind === "capture", state.check);
+    toast(msg + (state.status === "over" ? "，形成" + state.reason : ""));
+    if (state.mode === "online") { onlinePushState(); return; }
+    if (state.mode === "ai" && state.status === "playing" && state.turn === state.aiColor) scheduleAI();
+  }
+  function adminDeletePiece(idx) {
+    var me = adminCheckReady();
+    if (!me) return;
+    var p = state.board[idx];
+    if (!p || p[0] === me) { toast("请选择对方棋子"); renderAdminPieceTools(); return; }
+    if (p[1] === "k") { toast("将帅不能删除，要留个将军"); return; }
+    pushHistory();
+    state.captured[me].push(p);
+    state.board[idx] = null;
+    adminAfterBoardEdit(me, "已删除对方「" + pieceChar(p) + "」" + coordText(idx), "capture");
+  }
+  function adminRevivePiece(type) {
+    var me = adminCheckReady();
+    if (!me) return;
+    if (!NAMES[me][type]) { toast("没有可复活的己方棋子"); return; }
+    var lostOwner = state.captured[other(me)] || [];
+    var pos = -1;
+    for (var i = 0; i < lostOwner.length; i++) {
+      if (lostOwner[i] && lostOwner[i][0] === me && lostOwner[i][1] === type) { pos = i; break; }
+    }
+    if (pos < 0) { toast("没有可复活的己方棋子"); renderAdminPieceTools(); return; }
+    var dest = adminFindReviveSquare(me, type);
+    if (dest < 0) { toast("原位被占了，先腾出原位"); return; }
+    pushHistory();
+    lostOwner.splice(pos, 1);
+    state.board[dest] = me + type;
+    adminAfterBoardEdit(me, "已复活己方「" + NAMES[me][type] + "」到原位" + coordText(dest), "move");
   }
 
   // ---------- 27B 自动代下 ----------
@@ -2491,6 +2627,7 @@
     document.getElementById("btnUndo").disabled = state.mode === "online" ? true : state.history.length === 0;
     renderOnlineUI();
     renderChat();
+    renderAdminPieceTools();
 
     // 结果浮层
     var overlay = document.getElementById("resultOverlay");
@@ -2611,6 +2748,15 @@
     });
     document.getElementById("btnAdminWin").addEventListener("click", adminWinNow);
     document.getElementById("btnAdminClear").addEventListener("click", adminClearNow);
+    document.getElementById("adminModal").addEventListener("click", function (e) {
+      var del = e.target.closest("[data-admin-del]");
+      if (del) {
+        adminDeletePiece(parseInt(del.getAttribute("data-admin-del"), 10));
+        return;
+      }
+      var rev = e.target.closest("[data-admin-revive]");
+      if (rev) adminRevivePiece(rev.getAttribute("data-admin-revive"));
+    });
     ["adminAiUrl", "adminAiKey", "adminAiModel", "adminAiEffort", "adminAiInterval"].forEach(function (id) {
       var el = document.getElementById(id);
       if (!el) return;
@@ -2679,7 +2825,7 @@
   }
 
   // 暴露给调试/测试（仅在控制台可见）
-  window.__xiangqi = { state: state, initBoard: initBoard, pseudoMoves: pseudoMoves, legalMovesFor: legalMovesFor, allLegalMoves: allLegalMoves, isKingAttacked: isKingAttacked, findBestMove: findBestMove, playMove: playMove, adminAI: adminAI, adminAISettings: adminAISettings, chat: chat, online: online, audio: audio, audioSettings: audioSettings, playSfx: sfx, playVoice: playVoice };
+  window.__xiangqi = { state: state, initBoard: initBoard, pseudoMoves: pseudoMoves, legalMovesFor: legalMovesFor, allLegalMoves: allLegalMoves, isKingAttacked: isKingAttacked, findBestMove: findBestMove, playMove: playMove, adminDeletePiece: adminDeletePiece, adminRevivePiece: adminRevivePiece, adminAICancelPending: adminAICancelPending, adminAI: adminAI, adminAISettings: adminAISettings, chat: chat, online: online, audio: audio, audioSettings: audioSettings, playSfx: sfx, playVoice: playVoice };
 
   fillAdminAIForm();
   updateAdminAIStatus();
