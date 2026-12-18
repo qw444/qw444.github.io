@@ -285,6 +285,22 @@
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+  .top-actions { flex-wrap: nowrap; }
+  .top-actions .btn { white-space: nowrap; flex: none; }
+  .admin-btn { border-style: dashed; color: #8a1c15; }
+  .admin-input {
+    width: 100%; border: 1px solid var(--line-strong); background: #fdf7ea; border-radius: 12px;
+    padding: 12px 13px; font-size: 15.5px; color: var(--ink); outline: none; font-family: inherit;
+    text-align: center; letter-spacing: 2px;
+  }
+  .admin-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(156, 43, 35, .1); }
+  .admin-error { min-height: 18px; margin-top: 6px; color: var(--red); font-size: 12.5px; text-align: center; }
+  .admin-btns { display: flex; gap: 10px; margin-top: 8px; }
+  .admin-btns .btn { flex: 1; }
+  .admin-tip { margin: 4px 0 14px; font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+  .admin-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .admin-actions .btn { flex: 1; padding: 11px 10px; }
+
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
   @media (max-width: 880px) {
@@ -295,10 +311,16 @@
     .status-sub { display: none; }
   }
   @media (max-width: 520px) {
-    .topbar-inner { padding: 9px 12px; }
-    .brand-title b { font-size: 19px; }
+    .topbar-inner { padding: 9px 8px; gap: 6px; }
+    .brand { gap: 6px; flex: none; min-width: 0; }
+    .brand .seal { width: 30px; height: 30px; border-radius: 8px; font-size: 17px; flex: none; }
+    .brand-title b { font-size: 18px; letter-spacing: .5px; white-space: nowrap; }
+    .brand-title span { font-size: 8.5px; letter-spacing: .6px; white-space: nowrap; }
     .layout { padding: 10px 10px 34px; }
     .board-card { padding: 6px; border-radius: 16px; }
+    .top-actions { gap: 4px; flex: none; }
+    .top-actions .user-chip { max-width: 70px; padding: 5px 6px; font-size: 11px; }
+    .top-actions .btn.small { padding: 6px 6px; font-size: 12px; }
     .controls { gap: 8px; }
     .controls .btn { padding: 10px 4px; font-size: 13.5px; }
   }
@@ -330,6 +352,7 @@
       <button class="user-chip hidden" id="userChip" type="button" title="点击退出访客">游客</button>
       <button class="btn small" id="btnRules" type="button">玩法</button>
       <button class="btn small" id="btnShare" type="button">分享</button>
+      <button class="btn small admin-btn" id="btnAdmin" type="button">管理员</button>
     </div>
   </div>
 </header>
@@ -439,6 +462,36 @@
       <li><b>照面</b>：将帅不能在同一直线上直接照面，中间必须有棋子隔开。</li>
     </ol>
     <p class="rules-note">操作：点自己的棋子选中，再点高亮的目标位置落子。双人同屏为同一台设备轮流走；人机模式你执红先行；联网对战创建房间后把邀请链接发给朋友，对方打开自动执黑，异地对战不支持悔棋。</p>
+  </div>
+</div>
+
+<div class="modal hidden" id="adminLoginModal">
+  <div class="modal-box" style="max-width: 360px;">
+    <div class="modal-head">
+      <h3>管理员验证</h3>
+      <button class="modal-close" id="btnAdminLoginClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <label class="login-label" for="adminPassInput">请输入管理员密码</label>
+    <input class="admin-input" id="adminPassInput" type="password" inputmode="numeric" maxlength="12" placeholder="管理员密码" autocomplete="off" spellcheck="false">
+    <div class="admin-error" id="adminPassError"></div>
+    <div class="admin-btns">
+      <button class="btn" id="btnAdminCancel" type="button">取消</button>
+      <button class="btn primary" id="btnAdminConfirm" type="button">进入管理员</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="adminModal">
+  <div class="modal-box" style="max-width: 380px;">
+    <div class="modal-head">
+      <h3>管理员模式</h3>
+      <button class="modal-close" id="btnAdminClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <p class="admin-tip">玩赖功能，仅供娱乐；联机会把结果同步给对手。</p>
+    <div class="admin-actions">
+      <button class="btn primary" id="btnAdminWin" type="button">一键胜利</button>
+      <button class="btn primary" id="btnAdminClear" type="button">一键清场</button>
+    </div>
   </div>
 </div>
 
@@ -1545,6 +1598,93 @@
     showLoginGate();
   }
 
+  // ==================== 管理员玩赖模式 ====================
+  var ADMIN_PASS = "1234";
+  function adminMySide() {
+    if (state.mode === "online") {
+      if (online.side !== "r" && online.side !== "b") return null;
+      return online.side;
+    }
+    return "r";
+  }
+  function openAdminLogin() {
+    document.getElementById("adminPassInput").value = "";
+    document.getElementById("adminPassError").textContent = "";
+    document.getElementById("adminLoginModal").classList.remove("hidden");
+    setTimeout(function () { document.getElementById("adminPassInput").focus(); }, 50);
+  }
+  function closeAdminLogin() {
+    document.getElementById("adminLoginModal").classList.add("hidden");
+  }
+  function submitAdminPass() {
+    var input = document.getElementById("adminPassInput");
+    var err = document.getElementById("adminPassError");
+    if (String(input.value || "").trim() !== ADMIN_PASS) {
+      err.textContent = "密码错误";
+      input.value = "";
+      input.focus();
+      return;
+    }
+    closeAdminLogin();
+    document.getElementById("adminModal").classList.remove("hidden");
+  }
+  function closeAdminModal() {
+    document.getElementById("adminModal").classList.add("hidden");
+  }
+  function adminCheckReady() {
+    if (state.status !== "playing") { toast("本局已经结束了"); return null; }
+    if (state.mode === "online" && (!online.code || (online.side !== "r" && online.side !== "b"))) {
+      toast("请先加入联机房间");
+      return null;
+    }
+    var me = adminMySide();
+    if (!me) { toast("观战不能使用管理员功能"); return null; }
+    return me;
+  }
+  function adminWinNow() {
+    var me = adminCheckReady();
+    if (!me) { closeAdminModal(); return; }
+    state.gen++;
+    state.status = "over";
+    state.winner = me;
+    state.reason = "管理员胜利";
+    state.check = false;
+    state.thinking = false;
+    state.selected = null;
+    state.legal = [];
+    state.hint = null;
+    closeAdminModal();
+    updateUI();
+    beep(me === "r" ? 660 : 440, 0.22, 0.06);
+    toast("管理员出手：直接获胜");
+    if (state.mode === "online") onlinePushState();
+  }
+  function adminClearNow() {
+    var me = adminCheckReady();
+    if (!me) { closeAdminModal(); return; }
+    for (var i = 0; i < 90; i++) {
+      var p = state.board[i];
+      if (p && p[0] !== me && p[1] !== "k") {
+        state.captured[me].push(p);
+        state.board[i] = null;
+      }
+    }
+    state.gen++;
+    state.status = "over";
+    state.winner = me;
+    state.reason = "一键清场";
+    state.check = false;
+    state.thinking = false;
+    state.selected = null;
+    state.legal = [];
+    state.hint = null;
+    closeAdminModal();
+    updateUI();
+    beep(me === "r" ? 660 : 440, 0.22, 0.06);
+    toast("敌方棋子已清空，只剩老将");
+    if (state.mode === "online") onlinePushState();
+  }
+
   // ==================== 界面更新 ====================
   function updateUI() {
     var st = document.getElementById("statusText");
@@ -1614,7 +1754,12 @@
     if (state.status === "over") {
       overlay.classList.remove("hidden");
       document.getElementById("resultTitle").textContent = (state.winner === "r" ? "红方胜" : "黑方胜");
-      document.getElementById("resultSub").textContent = state.reason === "将死" ? "将死对方，漂亮！" : (state.reason === "困毙" ? "对方无棋可走，困毙！" : "擒住对方将帅！");
+      var subText = "擒住对方将帅！";
+      if (state.reason === "将死") subText = "将死对方，漂亮！";
+      else if (state.reason === "困毙") subText = "对方无棋可走，困毙！";
+      else if (state.reason === "管理员胜利") subText = "管理员出手，直接获胜！";
+      else if (state.reason === "一键清场") subText = "敌方棋子全部清空！";
+      document.getElementById("resultSub").textContent = subText;
     } else {
       overlay.classList.add("hidden");
     }
@@ -1665,6 +1810,23 @@
     });
     document.getElementById("userChip").addEventListener("click", logoutGuest);
 
+    document.getElementById("btnAdmin").addEventListener("click", openAdminLogin);
+    document.getElementById("btnAdminConfirm").addEventListener("click", submitAdminPass);
+    document.getElementById("btnAdminCancel").addEventListener("click", closeAdminLogin);
+    document.getElementById("btnAdminLoginClose").addEventListener("click", closeAdminLogin);
+    document.getElementById("adminLoginModal").addEventListener("click", function (e) {
+      if (e.target === this) closeAdminLogin();
+    });
+    document.getElementById("adminPassInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") submitAdminPass();
+    });
+    document.getElementById("btnAdminClose").addEventListener("click", closeAdminModal);
+    document.getElementById("adminModal").addEventListener("click", function (e) {
+      if (e.target === this) closeAdminModal();
+    });
+    document.getElementById("btnAdminWin").addEventListener("click", adminWinNow);
+    document.getElementById("btnAdminClear").addEventListener("click", adminClearNow);
+
     document.getElementById("btnRules").addEventListener("click", function () {
       document.getElementById("rulesModal").classList.remove("hidden");
     });
@@ -1675,7 +1837,7 @@
       if (e.target === this) this.classList.add("hidden");
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") document.getElementById("rulesModal").classList.add("hidden");
+      if (e.key === "Escape") { document.getElementById("rulesModal").classList.add("hidden"); closeAdminLogin(); closeAdminModal(); }
     });
 
     document.getElementById("btnShare").addEventListener("click", function () {
