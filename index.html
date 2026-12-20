@@ -432,6 +432,10 @@
   .match-actions { display: flex; flex-direction: column; gap: 8px; }
   .online-match-wrap { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
   .online-match { width: 100%; padding: 11px 10px; font-weight: 700; letter-spacing: 1px; }
+  .request-box { max-width: 340px !important; text-align: center; }
+  .request-box h3 { margin: 6px 0 8px; font-family: inherit; font-size: 19px; letter-spacing: 1px; color: var(--ink); }
+  .request-box p { margin: 0 0 6px; font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .request-box .admin-btns { justify-content: center; margin-top: 14px; }
 </style>
 </head>
 <body>
@@ -499,7 +503,7 @@
 
     <div class="controls">
       <button class="btn" id="btnUndo" type="button">悔棋</button>
-      <button class="btn" id="btnHint" type="button">提示</button>
+      <button class="btn" id="btnWithdraw" type="button" disabled>撤回</button>
       <button class="btn primary" id="btnRestart" type="button">重新开始</button>
     </div>
   </section>
@@ -526,20 +530,11 @@
     </div>
 
     <div class="card">
-      <h3>对局模式</h3>
+      <h3>联网对战</h3>
       <div class="seg" id="modeSeg">
-        <button type="button" data-mode="pvp" class="active">双人同屏</button>
-        <button type="button" data-mode="ai">人机对战</button>
-        <button type="button" data-mode="online">联网对战</button>
+        <button type="button" data-mode="online" class="active">联网对战</button>
       </div>
-      <div class="ai-opts hidden" id="aiOpts">
-        <span>难度</span>
-        <div class="seg small" id="diffSeg">
-          <button type="button" data-diff="1">简单</button>
-          <button type="button" data-diff="2" class="active">普通</button>
-          <button type="button" data-diff="3">困难</button>
-        </div>
-      </div>
+      <div class="ai-opts hidden" id="aiOpts"></div>
       <div class="online-box hidden" id="onlineBox">
         <div class="online-lobby" id="onlineLobby">
           <button class="btn primary online-match" id="btnQuickMatch" type="button">快速匹配</button>
@@ -644,6 +639,17 @@
     </div>
     <div class="leaderboard-me" id="leaderboardMe">我的排名：—</div>
     <div class="leaderboard-list" id="leaderboardList"><div class="leaderboard-empty">加载中…</div></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="requestModal">
+  <div class="modal-box request-box">
+    <h3 id="requestTitle">对方请求重新开始</h3>
+    <p id="requestText">是否同意？</p>
+    <div class="admin-btns">
+      <button class="btn" id="btnRequestReject" type="button">拒绝</button>
+      <button class="btn primary" id="btnRequestAccept" type="button">同意</button>
+    </div>
   </div>
 </div>
 
@@ -1045,7 +1051,7 @@
     var m = /[?&]room=([A-Za-z0-9]+)/.exec(location.search || "");
     return m ? m[1] : null;
   })();
-  var online = { code: null, side: null, seq: 0, timer: null, polling: false, busy: false, room: null, pushing: false, virtual: null };
+  var online = { code: null, side: null, seq: 0, timer: null, polling: false, busy: false, room: null, pushing: false, virtual: null, shownRequestKey: null };
   var chat = { messages: [], lastId: 0, polling: false, sending: false, unread: 0, tick: 0, unavailable: false, scrollToBottom: false };
   var matchState = { active: false, startedAt: 0, timer: null, polling: false, cancelled: false, found: false, seq: 0, elapsedTimer: null };
   var reportedGames = {};
@@ -1073,6 +1079,8 @@
     check: false,
     thinking: false,
     hint: null,
+    rematch: null,
+    undoRequest: null,
     gen: 0
   };
 
@@ -1747,6 +1755,8 @@
     state.thinking = false;
     state.hint = null;
     state.gameId = null;
+    state.rematch = null;
+    state.undoRequest = null;
     updateUI();
   }
 
@@ -1757,7 +1767,7 @@
   }
 
   function undo() {
-    if (state.mode === "online") { toast("联网对战不支持悔棋"); return; }
+    if (state.mode === "online") { requestOnlineUndo(); return; }
     if (!state.history.length || state.status === "over") return;
     state.gen++;
     adminAICancelPending();
@@ -2176,7 +2186,7 @@
     return {
       board: initBoard(), turn: "r", status: "playing", winner: null, reason: "",
       lastMove: null, captured: { r: [], b: [] }, moves: [], seq: 0, updatedBy: "", updatedAt: 0,
-      gameId: newGameId()
+      gameId: newGameId(), rematch: null, undoRequest: null
     };
   }
   function serializeGame() {
@@ -2188,12 +2198,19 @@
       captured: { r: state.captured.r.slice(), b: state.captured.b.slice() },
       moves: state.moves.map(function (m) { return { color: m.color, piece: m.piece, from: m.from, to: m.to, captured: m.captured }; }),
       seq: online.seq + 1, updatedBy: MY_TOKEN, updatedAt: Date.now(),
-      gameId: state.gameId
+      gameId: state.gameId,
+      rematch: state.rematch || null,
+      undoRequest: state.undoRequest || null
     };
   }
   function applyRemoteState(st, silent) {
     if (!st) return;
     var prevCaps = (state.captured.r ? state.captured.r.length : 0) + (state.captured.b ? state.captured.b.length : 0);
+    var prevGameId = state.gameId;
+    var prevRematch = state.rematch;
+    var prevUndo = state.undoRequest;
+    var prevMovesLen = state.moves.length;
+    var prevStatus = state.status;
     adminAICancelPending();
     state.board = (st.board || initBoard()).slice();
     state.turn = st.turn === "b" ? "b" : "r";
@@ -2204,6 +2221,8 @@
     state.captured = { r: ((st.captured && st.captured.r) || []).slice(), b: ((st.captured && st.captured.b) || []).slice() };
     state.moves = (st.moves || []).slice();
     state.gameId = st.gameId || state.gameId || null;
+    state.rematch = st.rematch || null;
+    state.undoRequest = st.undoRequest || null;
     state.history = [];
     state.selected = null; state.legal = []; state.hint = null; state.thinking = false;
     state.check = state.status === "playing" ? isKingAttacked(state.board, state.turn) : false;
@@ -2211,10 +2230,26 @@
     online.seq = st.seq || 0;
     updateUI();
     if (!silent && st.updatedBy && st.updatedBy !== MY_TOKEN) {
-      if (state.status === "over") playEndSound(state.winner, state.reason);
-      else if (state.check) { sfx("check"); playVoice("jiangjun", 180); }
-      else if (gotCaptured) { sfx("capture"); playVoice("chi", 40); }
-      else if (state.moves.length) sfx("move");
+      if (state.status === "over" && prevStatus !== "over") playEndSound(state.winner, state.reason);
+      else if (state.moves.length > prevMovesLen) {
+        if (state.check) { sfx("check"); playVoice("jiangjun", 180); }
+        else if (gotCaptured) { sfx("capture"); playVoice("chi", 40); }
+        else sfx("move");
+      }
+    }
+    if (!silent) {
+      if (prevRematch && prevRematch.by === MY_TOKEN && !state.rematch) {
+        if (state.gameId && state.gameId !== prevGameId) toast("对方同意重新开始，新的一局开始");
+        else toast("对方拒绝了重新开始");
+      } else if (prevRematch && prevRematch.by !== MY_TOKEN && !state.rematch) {
+        toast("对方已撤回重新开始请求");
+      }
+      if (prevUndo && prevUndo.by === MY_TOKEN && !state.undoRequest) {
+        if (state.moves.length === Math.max(prevMovesLen - 1, 0) && prevMovesLen >= 1) toast("对方同意悔棋");
+        else toast("对方拒绝了悔棋");
+      } else if (prevUndo && prevUndo.by !== MY_TOKEN && !state.undoRequest) {
+        toast("对方已撤回悔棋请求");
+      }
     }
     if (state.status === "over" && state.mode === "online" && !online.virtual) maybeReportOnlineResult();
   }
@@ -2350,37 +2385,194 @@
   function leaveOnline() {
     stopOnlineLoop();
     stopAdminAI(true);
-    online.code = null; online.side = null; online.seq = 0; online.room = null; online.pushing = false; online.virtual = null;
+    online.code = null; online.side = null; online.seq = 0; online.room = null; online.pushing = false; online.virtual = null; online.shownRequestKey = null;
     clearChatState();
     setRoomParam(null);
     if (state.mode === "online") { resetGame(); renderOnlineUI(); }
+  }
+  function patchRoomState(payload, okText) {
+    if (!online.code || online.virtual) return;
+    online.seq = payload.seq;
+    online.pushing = true;
+    renderOnlineUI();
+    fetch(sbRest("?code=eq." + encodeURIComponent(online.code)), {
+      method: "PATCH", headers: sbHeaders("return=representation"), body: JSON.stringify({ state: payload })
+    }).then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }).then(function (rows) {
+      online.pushing = false;
+      if (rows && rows[0]) online.room = rows[0];
+      renderOnlineUI();
+      scheduleAdminAI();
+      updateAdminAIStatus();
+      if (state.status === "over") maybeReportOnlineResult();
+      if (okText) toast(okText);
+    }).catch(function () {
+      online.pushing = false; online.seq = -1; toast("同步失败，正在重新同步…"); pollRoom();
+    });
   }
   function onlineRematch() {
     if (state.mode !== "online") return;
     if (online.virtual) { startVirtualMatch(); return; }
     if (!online.code) { toast("请先创建或加入房间"); return; }
     if (online.side !== "r" && online.side !== "b") { toast("观战不能操作"); return; }
-    var st = freshOnlineGame();
-    st.seq = Math.max(online.seq, 0) + 1;
-    st.updatedBy = MY_TOKEN; st.updatedAt = Date.now();
-    online.seq = st.seq;
-    online.pushing = true;
-    applyRemoteState(st, true);
-    fetch(sbRest("?code=eq." + encodeURIComponent(online.code)), {
-      method: "PATCH", headers: sbHeaders("return=representation"), body: JSON.stringify({ state: st })
-    }).then(function (res) {
-      online.pushing = false;
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return res.json();
-    }).then(function (rows) {
-      if (rows && rows[0]) online.room = rows[0];
-      renderOnlineUI();
-      scheduleAdminAI();
-      updateAdminAIStatus();
-    }).catch(function () {
-      online.pushing = false; online.seq = -1; toast("重开同步失败"); pollRoom();
-    });
-    toast("新的一局，红方先行");
+    requestOnlineRematch();
+  }
+  function requestOnlineRematch() {
+    if (!online.code || online.virtual) return;
+    if (online.side !== "r" && online.side !== "b") { toast("观战不能操作"); return; }
+    if (state.rematch) {
+      toast(state.rematch.by === MY_TOKEN ? "已请求重新开始，等待对方同意" : "对方已请求重新开始，请先处理弹窗");
+      return;
+    }
+    if (state.undoRequest) {
+      toast(state.undoRequest.by === MY_TOKEN ? "已请求悔棋，等待对方同意" : "对方已请求悔棋，请先处理弹窗");
+      return;
+    }
+    state.rematch = { by: MY_TOKEN, side: online.side, at: Date.now() };
+    updateUI();
+    onlinePushState();
+    toast("已请求重新开始，等待对方同意");
+  }
+  function reverseLastMove() {
+    if (!state.moves.length) return false;
+    var last = state.moves.pop();
+    var capturedPiece = last.captured ? (other(last.color) + last.captured) : null;
+    state.board[last.from] = last.color + last.piece;
+    state.board[last.to] = capturedPiece;
+    if (last.captured) {
+      var arr = state.captured[last.color] || [];
+      for (var i = arr.length - 1; i >= 0; i--) {
+        if (arr[i] === capturedPiece) { arr.splice(i, 1); break; }
+      }
+    }
+    state.turn = last.color;
+    state.lastMove = state.moves.length
+      ? { from: state.moves[state.moves.length - 1].from, to: state.moves[state.moves.length - 1].to }
+      : null;
+    state.status = "playing";
+    state.winner = null;
+    state.reason = "";
+    state.check = isKingAttacked(state.board, state.turn);
+    state.selected = null; state.legal = []; state.hint = null; state.thinking = false;
+    return true;
+  }
+  function virtualUndo() {
+    if (!online.virtual) return;
+    if (state.status !== "playing") { toast("本局已经结束"); return; }
+    if (!state.moves.length) { toast("还没有棋可以悔"); return; }
+    var last = state.moves[state.moves.length - 1];
+    if (last.color === online.virtual.aiSide) {
+      state.gen++;
+      adminAICancelPending();
+      reverseLastMove();
+      if (state.moves.length && state.moves[state.moves.length - 1].color === online.side) reverseLastMove();
+      updateUI();
+      toast("已悔棋");
+      return;
+    }
+    state.gen++;
+    adminAICancelPending();
+    state.thinking = false;
+    reverseLastMove();
+    updateUI();
+    toast("已悔棋");
+  }
+  function requestOnlineUndo() {
+    if (state.mode !== "online" || !online.code) { toast("请先进入房间"); return; }
+    if (online.side !== "r" && online.side !== "b") { toast("观战不能操作"); return; }
+    if (online.virtual) { virtualUndo(); return; }
+    if (state.status !== "playing") { toast("本局已经结束"); return; }
+    if (!state.moves.length) { toast("还没有棋可以悔"); return; }
+    var last = state.moves[state.moves.length - 1];
+    if (last.color !== online.side || state.turn === online.side) { toast("只能在自己走完棋后申请悔棋"); return; }
+    if (state.undoRequest) {
+      toast(state.undoRequest.by === MY_TOKEN ? "已请求悔棋，等待对方同意" : "对方已请求悔棋，请先处理弹窗");
+      return;
+    }
+    if (state.rematch) {
+      toast(state.rematch.by === MY_TOKEN ? "已请求重新开始，等待对方同意" : "对方已请求重新开始，请先处理弹窗");
+      return;
+    }
+    state.undoRequest = { by: MY_TOKEN, side: online.side, at: Date.now() };
+    updateUI();
+    onlinePushState();
+    toast("已请求悔棋，等待对方同意");
+  }
+  function hideRequestModal() {
+    var m = document.getElementById("requestModal");
+    if (m) m.classList.add("hidden");
+    online.shownRequestKey = null;
+  }
+  function checkRequestModal() {
+    var modal = document.getElementById("requestModal");
+    if (!modal) return;
+    if (state.mode !== "online" || !online.code || online.virtual || (online.side !== "r" && online.side !== "b")) {
+      if (online.shownRequestKey) { online.shownRequestKey = null; modal.classList.add("hidden"); }
+      return;
+    }
+    var req = null, type = null;
+    if (state.rematch && state.rematch.by && state.rematch.by !== MY_TOKEN) { req = state.rematch; type = "rematch"; }
+    else if (state.undoRequest && state.undoRequest.by && state.undoRequest.by !== MY_TOKEN) { req = state.undoRequest; type = "undo"; }
+    if (!req) {
+      if (online.shownRequestKey) { online.shownRequestKey = null; modal.classList.add("hidden"); }
+      return;
+    }
+    var key = type + ":" + String(req.by) + ":" + String(req.at || 0);
+    if (online.shownRequestKey === key) return;
+    online.shownRequestKey = key;
+    var title = document.getElementById("requestTitle");
+    var text = document.getElementById("requestText");
+    if (title) title.textContent = type === "rematch" ? "对方请求重新开始" : "对方请求悔棋";
+    if (text) text.textContent = type === "rematch" ? "是否同意重新开始一局？" : "是否同意对方撤回刚才那步棋？";
+    modal.classList.remove("hidden");
+  }
+  function acceptPendingRequest() {
+    var type = null;
+    if (state.rematch && state.rematch.by !== MY_TOKEN) type = "rematch";
+    else if (state.undoRequest && state.undoRequest.by !== MY_TOKEN) type = "undo";
+    hideRequestModal();
+    if (!type || !online.code || online.virtual) return;
+    if (type === "rematch") {
+      var st = freshOnlineGame();
+      st.seq = Math.max(online.seq, 0) + 1;
+      st.updatedBy = MY_TOKEN; st.updatedAt = Date.now();
+      state.rematch = null; state.undoRequest = null;
+      applyRemoteState(st, true);
+      patchRoomState(st, "已同意重新开始，新的一局开始");
+    } else if (type === "undo") {
+      if (!state.moves.length) { toast("没有可悔的棋"); rejectPendingRequest(); return; }
+      state.gen++;
+      adminAICancelPending();
+      reverseLastMove();
+      state.undoRequest = null; state.rematch = null;
+      var payload = serializeGame();
+      updateUI();
+      patchRoomState(payload, "已同意对方悔棋");
+    }
+  }
+  function rejectPendingRequest() {
+    var type = null;
+    if (state.rematch && state.rematch.by !== MY_TOKEN) type = "rematch";
+    else if (state.undoRequest && state.undoRequest.by !== MY_TOKEN) type = "undo";
+    hideRequestModal();
+    if (!type || !online.code || online.virtual) return;
+    if (type === "rematch") state.rematch = null;
+    else state.undoRequest = null;
+    var payload = serializeGame();
+    updateUI();
+    patchRoomState(payload, type === "rematch" ? "已拒绝重新开始" : "已拒绝悔棋");
+  }
+  function withdrawPendingRequest() {
+    if (!online.code || online.virtual) { toast("没有可撤回的请求"); return; }
+    var did = false;
+    if (state.rematch && state.rematch.by === MY_TOKEN) { state.rematch = null; did = true; }
+    if (state.undoRequest && state.undoRequest.by === MY_TOKEN) { state.undoRequest = null; did = true; }
+    if (!did) { toast("没有可撤回的请求"); return; }
+    var payload = serializeGame();
+    updateUI();
+    patchRoomState(payload, "已撤回请求");
   }
   function copyToClipboard(text, okMsg) {
     function fallback() {
@@ -2443,6 +2635,12 @@
         var oppName = online.side === "r" ? (online.room.black_name || "") : (online.room.red_name || "");
         status = oppName ? "等待 " + oppName + " 走棋…" : "等待对方走棋…";
       }
+    }
+    if (!isV && (online.side === "r" || online.side === "b")) {
+      if (state.rematch && state.rematch.by === MY_TOKEN) { status = "已请求重新开始，等待对方同意…"; ok = false; }
+      else if (state.rematch && state.rematch.by && state.rematch.by !== MY_TOKEN) { status = "对方请求重新开始，请确认"; ok = false; }
+      else if (state.undoRequest && state.undoRequest.by === MY_TOKEN) { status = "已请求悔棋，等待对方同意…"; ok = false; }
+      else if (state.undoRequest && state.undoRequest.by && state.undoRequest.by !== MY_TOKEN) { status = "对方请求悔棋，请确认"; ok = false; }
     }
     stEl.textContent = status;
     stEl.classList.toggle("ok", ok);
@@ -3361,13 +3559,30 @@
     capRed.innerHTML = '<span class="cap-label">红方吃掉</span>' + chipsHTML(state.captured.r);
     capBlack.innerHTML = '<span class="cap-label">黑方吃掉</span>' + chipsHTML(state.captured.b);
 
-    document.getElementById("btnUndo").disabled = state.mode === "online" ? true : state.history.length === 0;
+    var undoBtn = document.getElementById("btnUndo");
+    var canUndo = false;
+    if (state.mode === "online" && online.code) {
+      if (online.virtual) {
+        canUndo = state.status === "playing" && state.moves.length > 0;
+      } else if ((online.side === "r" || online.side === "b") && state.status === "playing" && state.moves.length > 0) {
+        canUndo = state.moves[state.moves.length - 1].color === online.side && state.turn !== online.side && !state.undoRequest && !state.rematch && !online.pushing;
+      }
+    } else {
+      canUndo = state.history.length > 0;
+    }
+    if (undoBtn) undoBtn.disabled = !canUndo;
+    var minePending = !!((state.rematch && state.rematch.by === MY_TOKEN) || (state.undoRequest && state.undoRequest.by === MY_TOKEN));
+    var withdrawBtn = document.getElementById("btnWithdraw");
+    if (withdrawBtn) withdrawBtn.disabled = !(online.code && !online.virtual && minePending);
+    var restartBtn = document.getElementById("btnRestart");
+    if (restartBtn) restartBtn.disabled = !!(online.code && !online.virtual && (state.rematch || state.undoRequest));
     renderOnlineUI();
     renderChat();
     renderAdminPieceTools();
 
     // 结果浮层
     var overlay = document.getElementById("resultOverlay");
+    var againBtn = document.getElementById("btnAgain");
     if (state.status === "over") {
       overlay.classList.remove("hidden");
       document.getElementById("resultTitle").textContent = (state.winner === "r" ? "红方胜" : "黑方胜");
@@ -3377,9 +3592,20 @@
       else if (state.reason === "管理员胜利") subText = "管理员出手，直接获胜！";
       else if (state.reason === "一键清场") subText = "敌方棋子全部清空！";
       document.getElementById("resultSub").textContent = subText;
+      if (againBtn) {
+        if (online.code && !online.virtual && state.rematch) {
+          againBtn.disabled = true;
+          againBtn.textContent = state.rematch.by === MY_TOKEN ? "等待对方同意…" : "请先处理对方请求";
+        } else {
+          againBtn.disabled = false;
+          againBtn.textContent = "再来一局";
+        }
+      }
     } else {
       overlay.classList.add("hidden");
+      if (againBtn) { againBtn.disabled = false; againBtn.textContent = "再来一局"; }
     }
+    checkRequestModal();
 
     draw();
     scheduleAdminAI();
@@ -3405,7 +3631,12 @@
 
     document.getElementById("btnUndo").addEventListener("click", undo);
     document.getElementById("btnRestart").addEventListener("click", restartGame);
-    document.getElementById("btnHint").addEventListener("click", hint);
+    var btnWithdraw = document.getElementById("btnWithdraw");
+    if (btnWithdraw) btnWithdraw.addEventListener("click", withdrawPendingRequest);
+    var btnRequestAccept = document.getElementById("btnRequestAccept");
+    if (btnRequestAccept) btnRequestAccept.addEventListener("click", acceptPendingRequest);
+    var btnRequestReject = document.getElementById("btnRequestReject");
+    if (btnRequestReject) btnRequestReject.addEventListener("click", rejectPendingRequest);
     document.getElementById("btnAgain").addEventListener("click", restartGame);
 
     document.getElementById("btnCreateRoom").addEventListener("click", createRoom);
@@ -3564,14 +3795,6 @@
       } else {
         toast(mode === "ai" ? "人机对战：你执红先行" : "双人同屏：红方先行");
       }
-    });
-
-    document.getElementById("diffSeg").addEventListener("click", function (e) {
-      var b = e.target.closest("button[data-diff]");
-      if (!b) return;
-      state.diff = Number(b.getAttribute("data-diff"));
-      updateUI();
-      toast("难度已切换为「" + b.textContent + "」");
     });
 
     var unlockAudioOnce = function () {
