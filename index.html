@@ -681,6 +681,14 @@
       <button class="btn primary" id="btnAdminClear" type="button">一键清场</button>
     </div>
     <div class="admin-sec">
+      <h4>自由走子</h4>
+      <p class="admin-tip" style="margin-bottom:8px">开启后，己方「将/帅」可走出九宫并过河，「相/象」可过河到对方半场（仍按原走法，不能塞象眼）。</p>
+      <div class="admin-btns">
+        <button class="btn primary" id="btnAdminFree" type="button">开启自由走子</button>
+      </div>
+      <div class="admin-ai-status" id="adminFreeStatus">未开启（仅对管理员己方生效）</div>
+    </div>
+    <div class="admin-sec">
       <h4>棋子操作</h4>
       <div class="admin-piece-sub">删除对方棋子（将帅保留）</div>
       <div class="admin-piece-list" id="adminEnemyList"></div>
@@ -766,6 +774,7 @@
     if (!p) return [];
     var color = p[0], type = p[1];
     var r = rowOf(from), c = colOf(from);
+    var adminFree = !!(state && state.adminFree === color);
     var moves = [];
     var add = function (rr, cc) {
       if (!inBoard(rr, cc)) return;
@@ -778,18 +787,23 @@
       var kd = [[-1, 0], [1, 0], [0, -1], [0, 1]];
       for (i = 0; i < 4; i++) {
         nr = r + kd[i][0]; nc = c + kd[i][1];
-        if (inPalace(color, nr, nc)) add(nr, nc);
+        if (adminFree ? inBoard(nr, nc) : inPalace(color, nr, nc)) add(nr, nc);
       }
-      // 飞将：同列中间无子时可直接吃对方将帅
-      var fdir = color === "r" ? -1 : 1;
-      rr = r + fdir;
-      while (rr >= 0 && rr <= 9) {
-        var fp = board[idxOf(rr, c)];
-        if (fp) {
-          if (fp === other(color) + "k") moves.push(idxOf(rr, c));
-          break;
+      // 飞将：同列中间无子时可直接吃对方将帅（上下两个方向都检查，适配将帅出宫后互相越过）
+      for (var kfi = 0; kfi < 2; kfi++) {
+        var fdir = kfi === 0 ? -1 : 1;
+        rr = r + fdir;
+        while (rr >= 0 && rr <= 9) {
+          var fp = board[idxOf(rr, c)];
+          if (fp) {
+            if (fp === other(color) + "k") {
+              var fpos = idxOf(rr, c);
+              if (moves.indexOf(fpos) < 0) moves.push(fpos);
+            }
+            break;
+          }
+          rr += fdir;
         }
-        rr += fdir;
       }
     } else if (type === "a") {
       var ad = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
@@ -802,7 +816,7 @@
       for (i = 0; i < 4; i++) {
         nr = r + bd[i][0]; nc = c + bd[i][1];
         if (!inBoard(nr, nc)) continue;
-        if (color === "r" ? nr < 5 : nr > 4) continue; // 象不过河
+        if (!adminFree && (color === "r" ? nr < 5 : nr > 4)) continue; // 象不过河（管理员自由走子可过河）
         if (board[idxOf(r + bd[i][0] / 2, c + bd[i][1] / 2)]) continue; // 塞象眼
         add(nr, nc);
       }
@@ -1081,6 +1095,7 @@
     hint: null,
     rematch: null,
     undoRequest: null,
+    adminFree: null,
     gen: 0
   };
 
@@ -1757,6 +1772,7 @@
     state.gameId = null;
     state.rematch = null;
     state.undoRequest = null;
+    state.adminFree = null;
     updateUI();
   }
 
@@ -2186,7 +2202,7 @@
     return {
       board: initBoard(), turn: "r", status: "playing", winner: null, reason: "",
       lastMove: null, captured: { r: [], b: [] }, moves: [], seq: 0, updatedBy: "", updatedAt: 0,
-      gameId: newGameId(), rematch: null, undoRequest: null
+      gameId: newGameId(), rematch: null, undoRequest: null, adminFree: null
     };
   }
   function serializeGame() {
@@ -2200,7 +2216,8 @@
       seq: online.seq + 1, updatedBy: MY_TOKEN, updatedAt: Date.now(),
       gameId: state.gameId,
       rematch: state.rematch || null,
-      undoRequest: state.undoRequest || null
+      undoRequest: state.undoRequest || null,
+      adminFree: state.adminFree || null
     };
   }
   function applyRemoteState(st, silent) {
@@ -2223,6 +2240,7 @@
     state.gameId = st.gameId || state.gameId || null;
     state.rematch = st.rematch || null;
     state.undoRequest = st.undoRequest || null;
+    state.adminFree = (st.adminFree === "r" || st.adminFree === "b") ? st.adminFree : null;
     state.history = [];
     state.selected = null; state.legal = []; state.hint = null; state.thinking = false;
     state.check = state.status === "playing" ? isKingAttacked(state.board, state.turn) : false;
@@ -3076,6 +3094,7 @@
     closeAdminLogin();
     fillAdminAIForm();
     renderAdminPieceTools();
+    renderAdminFreeUI();
     updateAdminAIStatus();
     document.getElementById("adminModal").classList.remove("hidden");
   }
@@ -3091,6 +3110,70 @@
     var me = adminMySide();
     if (!me) { toast("观战不能使用管理员功能"); return null; }
     return me;
+  }
+  function renderAdminFreeUI() {
+    var btn = document.getElementById("btnAdminFree");
+    var st = document.getElementById("adminFreeStatus");
+    var me = adminMySide();
+    var on = !!(me && state.adminFree === me);
+    if (btn) btn.textContent = on ? "关闭自由走子" : "开启自由走子";
+    if (st) {
+      if (on) st.textContent = "已开启：己方将/帅可出九宫、过河，相/象可过河";
+      else if (state.adminFree && state.adminFree !== me) st.textContent = "对方已开启自由走子";
+      else st.textContent = "未开启（仅对管理员己方生效）";
+      st.classList.toggle("on", on);
+    }
+  }
+  function adminRecomputeAfterRuleChange() {
+    state.gen++;
+    adminAICancelPending();
+    state.thinking = false;
+    state.selected = null;
+    state.legal = [];
+    state.hint = null;
+    state.check = isKingAttacked(state.board, state.turn);
+    var nextMoves = allLegalMoves(state.board, state.turn);
+    if (!nextMoves.length) {
+      state.status = "over";
+      state.winner = other(state.turn);
+      state.reason = state.check ? "将死" : "困毙";
+      state.check = false;
+    }
+  }
+  function adminToggleFree() {
+    var me = adminCheckReady();
+    if (!me) return;
+    var turningOn = state.adminFree !== me;
+    if (!turningOn) {
+      for (var i = 0; i < 90; i++) {
+        var p = state.board[i];
+        if (!p || p[0] !== me) continue;
+        var r = rowOf(i), c = colOf(i);
+        if (p[1] === "k" && !inPalace(me, r, c)) { toast("己方将/帅还在九宫外，先走回九宫再关闭"); return; }
+        if (p[1] === "b" && (me === "r" ? r < 5 : r > 4)) { toast("己方相/象还在对方半场，先走回本方再关闭"); return; }
+      }
+      state.adminFree = null;
+    } else {
+      state.adminFree = me;
+    }
+    adminRecomputeAfterRuleChange();
+    updateUI();
+    renderAdminFreeUI();
+    if (state.status === "over") {
+      playEndSound(state.winner, state.reason);
+      toast("自由走子已" + (turningOn ? "开启" : "关闭") + "，形成" + state.reason);
+      if (state.mode === "online") {
+        if (online.virtual) reportVirtualResult();
+        else onlinePushState();
+      }
+      return;
+    }
+    toast(turningOn ? "自由走子已开启：将/帅可出九宫过河，相/象可过河" : "自由走子已关闭");
+    if (state.mode === "online") {
+      if (online.virtual) {
+        if (state.turn === online.virtual.aiSide) scheduleVirtualAI();
+      } else onlinePushState();
+    }
   }
   function adminWinNow() {
     var me = adminCheckReady();
@@ -3183,6 +3266,7 @@
     return -1;
   }
   function renderAdminPieceTools() {
+    renderAdminFreeUI();
     var enemyList = document.getElementById("adminEnemyList");
     var reviveList = document.getElementById("adminReviveList");
     if (!enemyList || !reviveList) return;
@@ -3741,6 +3825,8 @@
     });
     document.getElementById("btnAdminWin").addEventListener("click", adminWinNow);
     document.getElementById("btnAdminClear").addEventListener("click", adminClearNow);
+    var btnAdminFree = document.getElementById("btnAdminFree");
+    if (btnAdminFree) btnAdminFree.addEventListener("click", adminToggleFree);
     document.getElementById("adminModal").addEventListener("click", function (e) {
       var del = e.target.closest("[data-admin-del]");
       if (del) {
