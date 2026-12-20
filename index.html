@@ -376,6 +376,62 @@
     .controls { gap: 8px; }
     .controls .btn { padding: 10px 4px; font-size: 13.5px; }
   }
+
+  /* ---------- v1.6 登录 / 档案 / 匹配 / 排行榜 ---------- */
+  .login-divider { display: flex; align-items: center; gap: 10px; margin: 16px 0 12px; font-size: 11.5px; color: var(--muted); }
+  .login-divider::before, .login-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .email-login-box { text-align: left; }
+  .login-card .email-code-row { display: flex; gap: 8px; align-items: center; }
+  .login-card .email-code-row input { flex: 1; min-width: 0; text-align: center; }
+  .login-card .email-code-row .btn { flex: none; padding: 10px 10px; font-size: 12.5px; white-space: nowrap; }
+  .login-card .email-login-btn { margin-top: 10px; padding: 11px; font-size: 15px; }
+  .login-msg { min-height: 18px; margin: 8px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; text-align: center; }
+  .login-msg.err { color: #b3261e; }
+  .login-msg.ok { color: #2f6b3a; }
+  .login-card .guest-login-btn { margin-top: 4px; }
+  .profile-card .profile-head { display: flex; align-items: center; gap: 10px; }
+  .tier-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 58px; height: 40px; padding: 0 10px; border-radius: 10px; background: linear-gradient(145deg, #b83228, #8a1c15); color: #fff4df; font-family: "KaiTi", "STKaiti", "Kaiti SC", serif; font-size: 19px; letter-spacing: 1px; box-shadow: inset 0 0 0 2px rgba(255, 235, 200, .28); flex: none; }
+  .tier-badge.tier-low { background: linear-gradient(145deg, #8d7b63, #6b5a47); }
+  .tier-badge.tier-mid { background: linear-gradient(145deg, #a77a2c, #7c5618); }
+  .tier-badge.tier-high { background: linear-gradient(145deg, #b83228, #7a1711); }
+  .profile-meta { flex: 1; min-width: 0; }
+  .profile-meta b { display: block; font-size: 15px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .profile-meta span { display: block; margin-top: 2px; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .profile-rating { text-align: right; flex: none; }
+  .profile-rating b { display: block; font-size: 22px; color: var(--accent); line-height: 1.1; }
+  .profile-rating span { font-size: 10.5px; color: var(--muted); }
+  .profile-stats { margin: 10px 0 0; padding: 8px 10px; border-radius: 9px; background: #f7eedd; font-size: 12px; color: #6b5740; line-height: 1.7; }
+  .profile-btns { display: flex; gap: 8px; margin-top: 10px; }
+  .profile-btns .btn { flex: 1; padding: 8px 6px; font-size: 13px; }
+  .email-tag { display: inline-block; margin-left: 6px; padding: 1px 5px; border-radius: 4px; font-size: 10px; background: rgba(47, 107, 58, .12); color: #2f6b3a; vertical-align: middle; }
+  .match-box { max-width: 340px !important; text-align: center; }
+  .match-box h3 { margin: 8px 0 4px; font-family: inherit; font-size: 20px; letter-spacing: 1px; color: var(--ink); }
+  .match-box p { margin: 0 0 12px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .match-spinner { width: 42px; height: 42px; margin: 8px auto 6px; border: 4px solid rgba(156, 43, 35, .16); border-top-color: var(--accent); border-radius: 50%; animation: matchSpin .8s linear infinite; }
+  .match-spinner.found { border-color: #2f6b3a; border-top-color: #2f6b3a; animation: none; }
+  @keyframes matchSpin { to { transform: rotate(360deg); } }
+  .match-found { margin: 8px 0 12px; padding: 10px; border-radius: 10px; background: #f7eedd; font-size: 13px; color: #5f4a33; line-height: 1.7; }
+  .match-found b { color: var(--accent); font-size: 16px; }
+  .match-elapsed { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+  .match-box .btn { min-width: 140px; }
+  .leaderboard-box { max-width: 460px !important; }
+  .leaderboard-me { margin: 8px 0 10px; padding: 9px 10px; border-radius: 10px; background: #f7eedd; font-size: 12.5px; color: #5f4a33; line-height: 1.6; }
+  .leaderboard-list { max-height: 360px; overflow: auto; }
+  .leaderboard-row { display: flex; align-items: center; gap: 8px; padding: 8px 6px; border-bottom: 1px dashed var(--line); font-size: 12.5px; }
+  .leaderboard-row:last-child { border-bottom: none; }
+  .leaderboard-row.me { background: #fbf1dc; border-radius: 8px; }
+  .lb-rank { width: 26px; text-align: center; font-weight: 700; color: #8a7a66; flex: none; }
+  .lb-rank.top1 { color: #b8860b; }
+  .lb-rank.top2 { color: #8a8a8a; }
+  .lb-rank.top3 { color: #a0522d; }
+  .lb-tier { flex: none; padding: 2px 6px; border-radius: 6px; background: #f1e6d1; font-size: 11px; color: #6b5740; font-family: "KaiTi", serif; }
+  .lb-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lb-rating { width: 44px; text-align: right; font-weight: 700; color: var(--accent); flex: none; }
+  .lb-record { width: 74px; text-align: right; font-size: 11px; color: var(--muted); flex: none; }
+  .leaderboard-empty { padding: 20px 6px; text-align: center; font-size: 12.5px; color: var(--muted); }
+  .match-actions { display: flex; flex-direction: column; gap: 8px; }
+  .online-match-wrap { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .online-match { width: 100%; padding: 11px 10px; font-weight: 700; letter-spacing: 1px; }
 </style>
 </head>
 <body>
@@ -383,11 +439,22 @@
   <div class="login-card">
     <div class="login-seal">弈</div>
     <h1>楚汉象棋</h1>
-    <p class="login-sub">登录后即可找朋友联网对弈</p>
-    <label class="login-label" for="guestNameInput">你的昵称（对手可见）</label>
-    <input id="guestNameInput" maxlength="12" placeholder="游客1234" autocomplete="off" spellcheck="false">
-    <button class="btn primary login-btn" id="btnGuestLogin" type="button">访客登录</button>
-    <p class="login-hint">默认以访客身份直接进入，不用注册、不用密码；换设备或清理缓存后需重新以访客登录。</p>
+    <p class="login-sub">先以游客身份进入，也可以用邮箱验证码登录</p>
+    <button class="btn primary login-btn guest-login-btn" id="btnGuestLogin" type="button">游客登录</button>
+    <p class="login-hint">游客按顺序自动分配「游客1、游客2……」，战绩和段位会保存在云端。</p>
+    <div class="login-divider"><span>或 邮箱验证码登录</span></div>
+    <div class="email-login-box">
+      <label class="login-label" for="emailInput">邮箱</label>
+      <input id="emailInput" type="email" maxlength="80" placeholder="输入你的邮箱" autocomplete="email" spellcheck="false">
+      <label class="login-label" for="emailCodeInput" style="margin-top:10px;">验证码</label>
+      <div class="email-code-row">
+        <input id="emailCodeInput" type="text" inputmode="numeric" maxlength="6" placeholder="6 位验证码" autocomplete="one-time-code" spellcheck="false">
+        <button class="btn small" id="btnSendCode" type="button">发送验证码</button>
+      </div>
+      <button class="btn primary login-btn email-login-btn" id="btnEmailLogin" type="button">邮箱登录</button>
+      <p class="login-msg" id="emailLoginMsg"></p>
+    </div>
+    <p class="login-hint">邮箱登录会把当前游客的战绩合并保存，换设备也能接着下；不登录也能直接以游客开局。</p>
   </div>
 </div>
 
@@ -401,7 +468,7 @@
       </div>
     </div>
     <div class="top-actions">
-      <button class="user-chip hidden" id="userChip" type="button" title="点击退出访客">游客</button>
+      <button class="user-chip hidden" id="userChip" type="button" title="点击登录或绑定邮箱">游客</button>
       <button class="btn small" id="btnRules" type="button">玩法</button>
       <button class="btn small" id="btnShare" type="button">分享</button>
       <button class="btn small admin-btn" id="btnAdmin" type="button">管理员</button>
@@ -438,6 +505,26 @@
   </section>
 
   <aside class="panel">
+    <div class="card profile-card" id="profileCard">
+      <h3>我的段位</h3>
+      <div class="profile-head">
+        <span class="tier-badge tier-low" id="profileTier">守拙</span>
+        <div class="profile-meta">
+          <b id="profileName">未登录</b>
+          <span id="profileTierProgress">点击登录后开始记录段位</span>
+        </div>
+        <div class="profile-rating">
+          <b id="profileRating">—</b>
+          <span>积分</span>
+        </div>
+      </div>
+      <div class="profile-stats" id="profileStats">游客登录即可自动保存战绩</div>
+      <div class="profile-btns">
+        <button class="btn small" id="btnEmailBind" type="button">邮箱登录</button>
+        <button class="btn small" id="btnLeaderboard" type="button">排行榜</button>
+      </div>
+    </div>
+
     <div class="card">
       <h3>对局模式</h3>
       <div class="seg" id="modeSeg">
@@ -455,12 +542,15 @@
       </div>
       <div class="online-box hidden" id="onlineBox">
         <div class="online-lobby" id="onlineLobby">
-          <div class="online-row">
-            <input id="roomInput" maxlength="4" inputmode="numeric" placeholder="输入 4 位房间码" autocomplete="off" spellcheck="false">
-            <button class="btn small" id="btnJoinRoom" type="button">加入房间</button>
+          <button class="btn primary online-match" id="btnQuickMatch" type="button">快速匹配</button>
+          <div class="online-match-wrap">
+            <div class="online-row">
+              <input id="roomInput" maxlength="4" inputmode="numeric" placeholder="输入 4 位房间码" autocomplete="off" spellcheck="false">
+              <button class="btn small" id="btnJoinRoom" type="button">加入房间</button>
+            </div>
+            <button class="btn primary online-create" id="btnCreateRoom" type="button">创建好友房（我执红方）</button>
           </div>
-          <button class="btn primary online-create" id="btnCreateRoom" type="button">创建房间（我执红方）</button>
-          <p class="online-hint">创建后会出现 4 位数字房间码和邀请链接，发给朋友，对方打开链接自动执黑；也可以把 4 位房间码告诉朋友手动加入。</p>
+          <p class="online-hint">快速匹配会按段位寻找对手；也可以创建好友房，把 4 位房间码或邀请链接发给朋友。</p>
         </div>
         <div class="online-room hidden" id="onlineRoom">
           <div class="room-row"><span class="room-label">房间码</span><b id="roomCodeText">------</b></div>
@@ -530,6 +620,30 @@
       <li><b>照面</b>：将帅不能在同一直线上直接照面，中间必须有棋子隔开。</li>
     </ol>
     <p class="rules-note">操作：点自己的棋子选中，再点高亮的目标位置落子。双人同屏为同一台设备轮流走；人机模式你执红先行；联网对战创建房间后把邀请链接发给朋友，对方打开自动执黑，异地对战不支持悔棋。</p>
+  </div>
+</div>
+
+<div class="modal hidden" id="matchModal">
+  <div class="modal-box match-box">
+    <div class="match-spinner" id="matchSpinner"></div>
+    <h3 id="matchTitle">正在匹配对手…</h3>
+    <p id="matchSub">正在按段位寻找在线棋友</p>
+    <p class="match-elapsed" id="matchElapsed">已等待 0 秒</p>
+    <div class="match-found hidden" id="matchFound"></div>
+    <div class="match-actions">
+      <button class="btn" id="btnCancelMatch" type="button">取消匹配</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="leaderboardModal">
+  <div class="modal-box leaderboard-box">
+    <div class="modal-head">
+      <h3>排行榜</h3>
+      <button class="modal-close" id="btnLeaderboardClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="leaderboard-me" id="leaderboardMe">我的排名：—</div>
+    <div class="leaderboard-list" id="leaderboardList"><div class="leaderboard-empty">加载中…</div></div>
   </div>
 </div>
 
@@ -889,15 +1003,54 @@
     window.__xqGuest = null;
     try { localStorage.removeItem("xq_guest"); } catch (e) {}
   }
-  function defaultGuestName() { return "游客" + Math.floor(1000 + Math.random() * 9000); }
+  function loadAuthSession() {
+    try {
+      var raw = localStorage.getItem("xq_auth");
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      if (s && s.access_token && s.email) return s;
+    } catch (e) {}
+    return null;
+  }
+  function saveAuthSession(s) {
+    AUTH_SESSION = s;
+    try {
+      if (s) localStorage.setItem("xq_auth", JSON.stringify(s));
+      else localStorage.removeItem("xq_auth");
+    } catch (e) {}
+  }
+  function normalizeProfile(p) {
+    if (!p) return null;
+    return {
+      token: p.token || MY_TOKEN,
+      name: p.name || ("游客" + (p.guest_no || "?")),
+      guest_no: Number(p.guest_no || 0),
+      rating: Number(p.rating || 1000),
+      games: Number(p.games || 0),
+      wins: Number(p.wins || 0),
+      losses: Number(p.losses || 0),
+      draws: Number(p.draws || 0),
+      streak: Number(p.streak || 0),
+      best_streak: Number(p.best_streak || 0),
+      max_rating: Number(p.max_rating || 1000),
+      email_bound: !!p.email_bound,
+      email: p.email || ""
+    };
+  }
   var GUEST = loadGuest();
+  var PROFILE = GUEST ? normalizeProfile(GUEST) : null;
   var MY_TOKEN = GUEST ? GUEST.token : getMyToken();
+  var AUTH_SESSION = loadAuthSession();
   var pendingRoom = (function () {
     var m = /[?&]room=([A-Za-z0-9]+)/.exec(location.search || "");
     return m ? m[1] : null;
   })();
-  var online = { code: null, side: null, seq: 0, timer: null, polling: false, busy: false, room: null, pushing: false };
+  var online = { code: null, side: null, seq: 0, timer: null, polling: false, busy: false, room: null, pushing: false, virtual: null };
   var chat = { messages: [], lastId: 0, polling: false, sending: false, unread: 0, tick: 0, unavailable: false, scrollToBottom: false };
+  var matchState = { active: false, startedAt: 0, timer: null, polling: false, cancelled: false, found: false, seq: 0, elapsedTimer: null };
+  var reportedGames = {};
+  var emailCooldownTimer = null;
+  var emailCooldown = 0;
 
   // ==================== 游戏状态 ====================
   var DIFF_DEPTH = { 1: 1, 2: 3, 3: 4 };
@@ -913,6 +1066,7 @@
     mode: "online",
     diff: 2,
     aiColor: "b",
+    gameId: null,
     status: "playing",
     winner: null,
     reason: "",
@@ -1335,6 +1489,10 @@
     } else if (kind === "chat") {
       tone(880, 0.07, 0.045, "sine");
       tone(1174.66, 0.10, 0.04, "sine", null, 0.07);
+    } else if (kind === "match") {
+      tone(659.25, 0.12, 0.07, "sine");
+      tone(880, 0.12, 0.075, "sine", null, 0.13);
+      tone(1318.5, 0.22, 0.08, "sine", null, 0.26);
     }
   }
   function playVoiceBuffer(kind) {
@@ -1491,7 +1649,10 @@
       state.thinking = false;
       updateUI();
       playEndSound(winner, reason);
-      if (state.mode === "online") onlinePushState();
+      if (state.mode === "online") {
+        if (online.virtual) reportVirtualResult();
+        else onlinePushState();
+      }
       return;
     }
 
@@ -1499,7 +1660,14 @@
     updateUI();
     playMoveSound(!!captured, state.check);
 
-    if (state.mode === "online") { onlinePushState(); return; }
+    if (state.mode === "online") {
+      if (online.virtual) {
+        if (online.virtual && state.turn === online.virtual.aiSide) scheduleVirtualAI();
+      } else {
+        onlinePushState();
+      }
+      return;
+    }
     if (state.mode === "ai" && state.turn === state.aiColor) {
       scheduleAI();
     }
@@ -1578,6 +1746,7 @@
     state.check = false;
     state.thinking = false;
     state.hint = null;
+    state.gameId = null;
     updateUI();
   }
 
@@ -1643,6 +1812,209 @@
   }
   function sbRest(query) { return SB_URL + "/rest/v1/xq_rooms" + (query || ""); }
   function sbChatRest(query) { return SB_URL + "/rest/v1/xq_chat" + (query || ""); }
+
+  // ==================== 账号 / 档案 / 邮箱登录 / 段位 ====================
+  var TIERS = [
+    { name: "守拙", min: 1000, cls: "tier-low" },
+    { name: "若愚", min: 1100, cls: "tier-low" },
+    { name: "斗力", min: 1200, cls: "tier-mid" },
+    { name: "小巧", min: 1300, cls: "tier-mid" },
+    { name: "用智", min: 1400, cls: "tier-mid" },
+    { name: "通幽", min: 1500, cls: "tier-high" },
+    { name: "具体", min: 1600, cls: "tier-high" },
+    { name: "坐照", min: 1700, cls: "tier-high" },
+    { name: "入神", min: 1800, cls: "tier-high" },
+    { name: "国手", min: 1900, cls: "tier-high" }
+  ];
+  function tierInfo(rating) {
+    var r = Number(rating || 1000), idx = 0;
+    for (var i = 0; i < TIERS.length; i++) if (r >= TIERS[i].min) idx = i;
+    return { name: TIERS[idx].name, cls: TIERS[idx].cls, idx: idx, next: TIERS[idx + 1] || null, min: TIERS[idx].min };
+  }
+  function sbAuthHeaders(bearer) {
+    return { "apikey": SB_KEY, "Authorization": "Bearer " + (bearer || SB_KEY), "Content-Type": "application/json" };
+  }
+  async function xqRpc(name, body, bearer) {
+    var res = await fetch(SB_URL + "/rest/v1/rpc/" + name, {
+      method: "POST", headers: sbAuthHeaders(bearer), body: JSON.stringify(body || {})
+    });
+    var txt = await res.text();
+    var data = null;
+    try { data = txt ? JSON.parse(txt) : null; } catch (e) {}
+    if (!res.ok) {
+      var msg = (data && (data.message || data.msg || data.hint || data.error_description)) || ("HTTP " + res.status);
+      var err = new Error(msg); err.status = res.status; throw err;
+    }
+    return data;
+  }
+  function applyProfile(profile) {
+    var p = normalizeProfile(profile);
+    if (!p) return null;
+    PROFILE = p;
+    MY_TOKEN = p.token;
+    GUEST = Object.assign({}, p);
+    saveGuest(GUEST);
+    renderProfileUI();
+    updateUserChip();
+    return p;
+  }
+  async function syncProfile(silent) {
+    if (!MY_TOKEN) return null;
+    try {
+      var p = await xqRpc("xq_guest_login", { p_token: MY_TOKEN });
+      return applyProfile(p);
+    } catch (e) {
+      if (!silent) toast("档案同步失败，请检查网络");
+      throw e;
+    }
+  }
+  async function ensureProfile() {
+    if (PROFILE && PROFILE.guest_no) return PROFILE;
+    if (!MY_TOKEN) MY_TOKEN = getMyToken();
+    return await syncProfile(true);
+  }
+  function renderProfileUI() {
+    var pTier = document.getElementById("profileTier");
+    var pName = document.getElementById("profileName");
+    var pProg = document.getElementById("profileTierProgress");
+    var pRating = document.getElementById("profileRating");
+    var pStats = document.getElementById("profileStats");
+    var btnEmail = document.getElementById("btnEmailBind");
+    if (!pTier || !pName) return;
+    if (!PROFILE) {
+      pTier.textContent = "守拙";
+      pTier.className = "tier-badge tier-low";
+      pName.textContent = "未登录";
+      pProg.textContent = "点击登录后开始记录段位";
+      pRating.textContent = "—";
+      pStats.textContent = "游客登录即可自动保存战绩";
+      if (btnEmail) btnEmail.textContent = "邮箱登录";
+      return;
+    }
+    var t = tierInfo(PROFILE.rating);
+    pTier.textContent = t.name;
+    pTier.className = "tier-badge " + t.cls;
+    pName.textContent = PROFILE.name;
+    if (PROFILE.email_bound) {
+      var tag = document.createElement("span");
+      tag.className = "email-tag";
+      tag.textContent = "已绑邮箱";
+      pName.appendChild(tag);
+    }
+    pProg.textContent = t.next ? ("距离「" + t.next.name + "」还差 " + Math.max(0, t.next.min - PROFILE.rating) + " 分") : "已达最高段位";
+    pRating.textContent = String(PROFILE.rating);
+    var rate = PROFILE.games > 0 ? Math.round(PROFILE.wins * 100 / PROFILE.games) : 0;
+    pStats.textContent = PROFILE.games > 0
+      ? (PROFILE.wins + " 胜 " + PROFILE.losses + " 负 · 胜率 " + rate + "% · 最高连胜 " + PROFILE.best_streak)
+      : "还没有对局记录，快去快速匹配吧";
+    if (btnEmail) btnEmail.textContent = PROFILE.email_bound ? "邮箱已绑定" : "邮箱登录";
+  }
+  function setEmailMsg(text, cls) {
+    var el = document.getElementById("emailLoginMsg");
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "login-msg" + (cls ? " " + cls : "");
+  }
+  function authErrText(msg) {
+    var s = String(msg || "");
+    if (/rate|too many|frequency|频繁/i.test(s)) return "发送太频繁，请稍后再试";
+    if (/invalid.*email|email.*invalid/i.test(s)) return "邮箱格式不正确";
+    if (/expired|invalid.*token|invalid.*otp|otp.*invalid|expired.*token/i.test(s)) return "验证码错误或已过期";
+    if (/fetch|network|failed/i.test(s)) return "网络连接失败，请稍后再试";
+    return "操作失败：" + s;
+  }
+  function startEmailCooldown(sec) {
+    emailCooldown = sec;
+    if (emailCooldownTimer) clearInterval(emailCooldownTimer);
+    var btn = document.getElementById("btnSendCode");
+    var update = function () {
+      if (!btn) return;
+      if (emailCooldown > 0) {
+        btn.disabled = true;
+        btn.textContent = "重新发送(" + emailCooldown + "s)";
+        emailCooldown--;
+      } else {
+        btn.disabled = false;
+        btn.textContent = "发送验证码";
+        clearInterval(emailCooldownTimer);
+        emailCooldownTimer = null;
+      }
+    };
+    update();
+    emailCooldownTimer = setInterval(update, 1000);
+  }
+  async function sendEmailCode() {
+    if (emailCooldown > 0) return;
+    var input = document.getElementById("emailInput");
+    var email = String((input && input.value) || "").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setEmailMsg("请输入正确的邮箱地址", "err"); return; }
+    var btn = document.getElementById("btnSendCode");
+    if (btn) { btn.disabled = true; btn.textContent = "发送中…"; }
+    setEmailMsg("正在发送验证码…", "");
+    try {
+      var res = await fetch(SB_URL + "/auth/v1/otp", {
+        method: "POST", headers: sbAuthHeaders(),
+        body: JSON.stringify({ email: email, create_user: true })
+      });
+      var txt = await res.text(), data = null;
+      try { data = txt ? JSON.parse(txt) : null; } catch (e) {}
+      if (!res.ok) {
+        var er = new Error((data && (data.msg || data.message || data.error_description || data.error)) || ("HTTP " + res.status));
+        er.status = res.status; throw er;
+      }
+      setEmailMsg("验证码已发送，请查收邮箱（10 分钟内有效）", "ok");
+      startEmailCooldown(60);
+      var codeInput = document.getElementById("emailCodeInput");
+      if (codeInput) codeInput.focus();
+    } catch (e) {
+      if (btn) { btn.disabled = false; btn.textContent = "发送验证码"; }
+      setEmailMsg(authErrText(e.message), "err");
+    }
+  }
+  async function emailLogin() {
+    var email = String((document.getElementById("emailInput") || {}).value || "").trim();
+    var code = String((document.getElementById("emailCodeInput") || {}).value || "").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setEmailMsg("请输入正确的邮箱地址", "err"); return; }
+    if (!/^\d{6}$/.test(code)) { setEmailMsg("请输入 6 位数字验证码", "err"); return; }
+    var btn = document.getElementById("btnEmailLogin");
+    if (btn) { btn.disabled = true; btn.textContent = "登录中…"; }
+    setEmailMsg("正在验证邮箱…", "");
+    try {
+      var res = await fetch(SB_URL + "/auth/v1/verify", {
+        method: "POST", headers: sbAuthHeaders(),
+        body: JSON.stringify({ type: "email", email: email, token: code })
+      });
+      var txt = await res.text(), data = null;
+      try { data = txt ? JSON.parse(txt) : null; } catch (e) {}
+      if (!res.ok || !data || !data.access_token) {
+        var er = new Error((data && (data.msg || data.message || data.error_description || data.error)) || ("HTTP " + res.status));
+        er.status = res.status; throw er;
+      }
+      saveAuthSession({
+        access_token: data.access_token, refresh_token: data.refresh_token || "",
+        email: email, user_id: (data.user && data.user.id) || "", expires_at: data.expires_at || 0
+      });
+      if (!MY_TOKEN) MY_TOKEN = getMyToken();
+      var prof = await xqRpc("xq_bind_email", { p_guest_token: MY_TOKEN }, data.access_token);
+      applyProfile(prof);
+      hideLoginGate();
+      setEmailMsg("", "");
+      if (document.getElementById("emailCodeInput")) document.getElementById("emailCodeInput").value = "";
+      ensureAudio();
+      sfx("win");
+      toast("邮箱登录成功，战绩已保存");
+      if (pendingRoom && (!online.code || online.virtual)) {
+        var autoCode = pendingRoom; pendingRoom = null;
+        var ri = document.getElementById("roomInput"); if (ri) ri.value = autoCode;
+        joinRoom(autoCode);
+      }
+    } catch (e) {
+      setEmailMsg(authErrText(e.message), "err");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "邮箱登录"; }
+    }
+  }
+  function isVirtualMatch() { return !!(state.mode === "online" && online.virtual); }
   function chatAtBottom() {
     var list = document.getElementById("chatList");
     if (!list) return true;
@@ -1669,7 +2041,7 @@
   function renderChat() {
     var card = document.getElementById("chatCard");
     if (!card) return;
-    var show = state.mode === "online" && !!online.code;
+    var show = state.mode === "online" && !!online.code && !online.virtual;
     card.classList.toggle("hidden", !show);
     if (!show) { updateChatBadge(); return; }
     var list = document.getElementById("chatList");
@@ -1714,7 +2086,7 @@
   }
   function resetChatForRoom() {
     clearChatState();
-    if (online.code) pollChat(true);
+    if (online.code && !online.virtual) pollChat(true);
   }
   function receiveChatRows(rows) {
     if (!rows || !rows.length) return;
@@ -1740,7 +2112,7 @@
     renderChat();
   }
   async function pollChat(force) {
-    if (!online.code || state.mode !== "online" || chat.polling || chat.unavailable) return;
+    if (!online.code || state.mode !== "online" || online.virtual || chat.polling || chat.unavailable) return;
     if (!force) {
       chat.tick = (chat.tick + 1) % 2;
       if (chat.tick !== 0) return;
@@ -1762,6 +2134,7 @@
   }
   async function sendChatMessage() {
     if (chat.sending) return;
+    if (online.virtual) return;
     if (!online.code) { toast("请先进入房间"); return; }
     if (online.side !== "r" && online.side !== "b") { toast("观战不能发言"); return; }
     if (!GUEST) { showLoginGate(); return; }
@@ -1798,20 +2171,24 @@
       if (history.replaceState) history.replaceState(null, "", code ? base + "?room=" + code : base);
     } catch (e) {}
   }
+  function newGameId() { return randomToken().replace(/[^a-z0-9]/gi, ""); }
   function freshOnlineGame() {
     return {
       board: initBoard(), turn: "r", status: "playing", winner: null, reason: "",
-      lastMove: null, captured: { r: [], b: [] }, moves: [], seq: 0, updatedBy: "", updatedAt: 0
+      lastMove: null, captured: { r: [], b: [] }, moves: [], seq: 0, updatedBy: "", updatedAt: 0,
+      gameId: newGameId()
     };
   }
   function serializeGame() {
+    if (!state.gameId) state.gameId = newGameId();
     return {
       board: state.board.slice(), turn: state.turn, status: state.status,
       winner: state.winner, reason: state.reason,
       lastMove: state.lastMove ? { from: state.lastMove.from, to: state.lastMove.to } : null,
       captured: { r: state.captured.r.slice(), b: state.captured.b.slice() },
       moves: state.moves.map(function (m) { return { color: m.color, piece: m.piece, from: m.from, to: m.to, captured: m.captured }; }),
-      seq: online.seq + 1, updatedBy: MY_TOKEN, updatedAt: Date.now()
+      seq: online.seq + 1, updatedBy: MY_TOKEN, updatedAt: Date.now(),
+      gameId: state.gameId
     };
   }
   function applyRemoteState(st, silent) {
@@ -1826,6 +2203,7 @@
     state.lastMove = st.lastMove ? { from: st.lastMove.from, to: st.lastMove.to } : null;
     state.captured = { r: ((st.captured && st.captured.r) || []).slice(), b: ((st.captured && st.captured.b) || []).slice() };
     state.moves = (st.moves || []).slice();
+    state.gameId = st.gameId || state.gameId || null;
     state.history = [];
     state.selected = null; state.legal = []; state.hint = null; state.thinking = false;
     state.check = state.status === "playing" ? isKingAttacked(state.board, state.turn) : false;
@@ -1838,6 +2216,7 @@
       else if (gotCaptured) { sfx("capture"); playVoice("chi", 40); }
       else if (state.moves.length) sfx("move");
     }
+    if (state.status === "over" && state.mode === "online" && !online.virtual) maybeReportOnlineResult();
   }
   async function fetchRoom(code) {
     var res = await fetch(sbRest("?code=eq." + encodeURIComponent(code) + "&select=*"), { headers: sbHeaders(), cache: "no-store" });
@@ -1846,6 +2225,7 @@
     return rows[0] || null;
   }
   async function onlinePushState() {
+    if (online.virtual) return;
     if (!online.code || (online.side !== "r" && online.side !== "b")) return;
     var payload = serializeGame();
     online.seq = payload.seq;
@@ -1862,6 +2242,7 @@
       renderOnlineUI();
       scheduleAdminAI();
       updateAdminAIStatus();
+      if (state.status === "over") maybeReportOnlineResult();
     } catch (e) {
       online.pushing = false;
       online.seq = -1;
@@ -1872,6 +2253,7 @@
   async function createRoom() {
     if (online.busy) return;
     if (!GUEST) { showLoginGate(); return; }
+    try { await ensureProfile(); } catch (e) { toast("档案同步失败，请检查网络"); return; }
     online.busy = true;
     try {
       for (var attempt = 0; attempt < 30; attempt++) {
@@ -1884,6 +2266,7 @@
         if (res.status === 409) continue;
         if (!res.ok) throw new Error("HTTP " + res.status);
         var rows = await res.json();
+        online.virtual = null;
         online.code = code; online.side = "r"; online.seq = 0;
         online.room = (rows && rows[0]) || { code: code, state: st, red_token: MY_TOKEN, red_name: GUEST.name, black_token: null, black_name: null };
         setRoomParam(code);
@@ -1905,6 +2288,7 @@
     if (online.busy) return false;
     online.busy = true;
     try {
+      try { await ensureProfile(); } catch (e) {}
       var room = await fetchRoom(code);
       if (!room) { toast("房间不存在，请检查房间码"); return false; }
       var side;
@@ -1920,6 +2304,7 @@
         if (rs && rs[0]) { room = rs[0]; side = "b"; }
         else { room = await fetchRoom(code); side = room && room.black_token === MY_TOKEN ? "b" : "spectator"; }
       } else side = "spectator";
+      online.virtual = null;
       online.code = code; online.side = side; online.room = room;
       online.seq = (room.state && room.state.seq) || 0;
       setRoomParam(code);
@@ -1939,16 +2324,17 @@
   }
   function startOnlineLoop() {
     stopOnlineLoop();
+    if (online.virtual) return;
     online.timer = setTimeout(tickRoom, 700);
   }
   async function tickRoom() {
     online.timer = null;
-    if (state.mode !== "online" || !online.code) return;
+    if (state.mode !== "online" || !online.code || online.virtual) return;
     await Promise.all([pollRoom(), pollChat()]);
-    if (state.mode === "online" && online.code) online.timer = setTimeout(tickRoom, 900);
+    if (state.mode === "online" && online.code && !online.virtual) online.timer = setTimeout(tickRoom, 900);
   }
   async function pollRoom() {
-    if (online.polling || !online.code || state.mode !== "online") return;
+    if (online.polling || !online.code || state.mode !== "online" || online.virtual) return;
     online.polling = true;
     try {
       var room = await fetchRoom(online.code);
@@ -1957,19 +2343,21 @@
       var st = room.state;
       if (st && (st.seq || 0) > online.seq && !online.pushing) applyRemoteState(st);
       else renderOnlineUI();
+      if (state.status === "over" && !online.virtual) maybeReportOnlineResult();
     } catch (e) { /* 网络抖动，下一轮重试 */ }
     finally { online.polling = false; }
   }
   function leaveOnline() {
     stopOnlineLoop();
     stopAdminAI(true);
-    online.code = null; online.side = null; online.seq = 0; online.room = null; online.pushing = false;
+    online.code = null; online.side = null; online.seq = 0; online.room = null; online.pushing = false; online.virtual = null;
     clearChatState();
     setRoomParam(null);
     if (state.mode === "online") { resetGame(); renderOnlineUI(); }
   }
   function onlineRematch() {
     if (state.mode !== "online") return;
+    if (online.virtual) { startVirtualMatch(); return; }
     if (!online.code) { toast("请先创建或加入房间"); return; }
     if (online.side !== "r" && online.side !== "b") { toast("观战不能操作"); return; }
     var st = freshOnlineGame();
@@ -2015,12 +2403,19 @@
     box.classList.toggle("hidden", state.mode !== "online");
     var lobby = document.getElementById("onlineLobby");
     var roomEl = document.getElementById("onlineRoom");
+    if (state.mode !== "online") return;
     if (!online.code) {
       lobby.classList.remove("hidden"); roomEl.classList.add("hidden");
       return;
     }
     lobby.classList.add("hidden"); roomEl.classList.remove("hidden");
-    document.getElementById("roomCodeText").textContent = online.code;
+    var isV = !!online.virtual;
+    var codeEl = document.getElementById("roomCodeText");
+    if (codeEl) {
+      codeEl.textContent = isV ? "快速对局" : online.code;
+      var lbl = codeEl.previousElementSibling;
+      if (lbl && lbl.className === "room-label") lbl.textContent = isV ? "对局" : "房间码";
+    }
     var sideEl = document.getElementById("mySideText");
     sideEl.className = "side-tag " + (online.side === "r" ? "red" : online.side === "b" ? "black" : "spectator");
     sideEl.textContent = online.side === "r" ? "红方" : online.side === "b" ? "黑方" : "观战";
@@ -2030,10 +2425,16 @@
     var blackEl = document.getElementById("blackPlayer");
     if (redEl) redEl.textContent = "红：" + rn + (online.side === "r" ? "（你）" : "");
     if (blackEl) blackEl.textContent = "黑：" + (bn ? bn + (online.side === "b" ? "（你）" : "") : "等待加入");
+    var btnCopy = document.getElementById("btnCopyInvite");
+    if (btnCopy) btnCopy.style.display = isV ? "none" : "";
+    var btnChatJump = document.getElementById("btnChatJump");
+    if (btnChatJump) btnChatJump.style.display = isV ? "none" : "";
+    var btnLeave = document.getElementById("btnLeaveRoom");
+    if (btnLeave) btnLeave.textContent = isV ? "退出对局" : "离开";
     var stEl = document.getElementById("roomStatusText");
     var status = "", ok = false;
     if (online.side === "spectator") status = "房间已满，你正在观战";
-    else if (state.status === "over") { status = "本局已结束，点「再来一局」重开"; ok = true; }
+    else if (state.status === "over") { status = isV ? "本局已结束，点「再来一局」继续对弈" : "本局已结束，点「再来一局」重开"; ok = true; }
     else if (online.room) {
       var oppJoined = online.side === "r" ? !!online.room.black_token : !!online.room.red_token;
       if (!oppJoined) status = "等待对手加入…把邀请链接发给朋友";
@@ -2046,58 +2447,379 @@
     stEl.textContent = status;
     stEl.classList.toggle("ok", ok);
   }
+
+  // ==================== 快速匹配 / 隐藏对手（AI 兜底） ====================
+  var MATCH_TIMEOUT_MS = 8000;
+  var VIRTUAL_OPPONENT_NAMES = ["游客18", "游客36", "游客52", "游客73", "游客88", "游客105", "游客126", "游客208"];
+  function randomOpponentName() {
+    return VIRTUAL_OPPONENT_NAMES[Math.floor(Math.random() * VIRTUAL_OPPONENT_NAMES.length)];
+  }
+  function stopMatchTimers() {
+    if (matchState.timer) { clearTimeout(matchState.timer); matchState.timer = null; }
+    if (matchState.elapsedTimer) { clearInterval(matchState.elapsedTimer); matchState.elapsedTimer = null; }
+  }
+  function resetMatchModal() {
+    var sp = document.getElementById("matchSpinner");
+    if (sp) sp.className = "match-spinner";
+    var title = document.getElementById("matchTitle");
+    if (title) title.textContent = "正在匹配对手…";
+    var sub = document.getElementById("matchSub");
+    if (sub) sub.textContent = "正在按段位寻找在线棋友";
+    var el = document.getElementById("matchElapsed");
+    if (el) { el.style.display = ""; el.textContent = "已等待 0 秒"; }
+    var found = document.getElementById("matchFound");
+    if (found) { found.classList.add("hidden"); found.innerHTML = ""; }
+    var btn = document.getElementById("btnCancelMatch");
+    if (btn) { btn.style.display = ""; btn.disabled = false; btn.textContent = "取消匹配"; }
+  }
+  function notifyMatchFound() {
+    ensureAudio();
+    sfx("match");
+    try { if (navigator.vibrate) navigator.vibrate([180, 90, 180]); } catch (e) {}
+  }
+  function startQuickMatch() {
+    if (state.mode !== "online") return;
+    if (matchState.active) return;
+    if (!GUEST) { showLoginGate(); return; }
+    if (online.code && !online.virtual) { toast("你已经在房间中，先离开房间再匹配"); return; }
+    (async function () {
+      try { await ensureProfile(); } catch (e) { toast("匹配失败，请检查网络"); return; }
+      if (matchState.active) return;
+      stopOnlineLoop();
+      stopAdminAI(true);
+      online.code = null; online.side = null; online.room = null; online.seq = 0; online.pushing = false; online.virtual = null;
+      setRoomParam(null);
+      state.mode = "online";
+      resetGame();
+      matchState.active = true; matchState.cancelled = false; matchState.found = false; matchState.polling = false;
+      matchState.startedAt = Date.now(); matchState.seq++;
+      var seq = matchState.seq;
+      resetMatchModal();
+      document.getElementById("matchModal").classList.remove("hidden");
+      matchState.elapsedTimer = setInterval(function () {
+        if (!matchState.active || matchState.found) return;
+        var sec = Math.floor((Date.now() - matchState.startedAt) / 1000);
+        var el = document.getElementById("matchElapsed");
+        if (el) el.textContent = "已等待 " + sec + " 秒";
+      }, 1000);
+      try {
+        var res = await xqRpc("xq_match_join", { p_token: MY_TOKEN });
+        if (!matchState.active || matchState.seq !== seq || matchState.found) return;
+        if (res && res.status === "matched") { onMatchSuccess(res, seq, false); return; }
+        scheduleMatchPoll(seq);
+      } catch (e) {
+        if (matchState.seq !== seq) return;
+        matchState.active = false; stopMatchTimers();
+        document.getElementById("matchModal").classList.add("hidden");
+        toast("匹配失败，请检查网络");
+      }
+    })();
+  }
+  function scheduleMatchPoll(seq) {
+    if (matchState.timer) clearTimeout(matchState.timer);
+    matchState.timer = setTimeout(async function () {
+      matchState.timer = null;
+      if (!matchState.active || matchState.seq !== seq || matchState.found || matchState.cancelled) return;
+      if (Date.now() - matchState.startedAt >= MATCH_TIMEOUT_MS) { finishMatchTimeout(seq); return; }
+      if (matchState.polling) { scheduleMatchPoll(seq); return; }
+      matchState.polling = true;
+      var res = null, err = false;
+      try { res = await xqRpc("xq_match_poll", { p_token: MY_TOKEN }); } catch (e) { err = true; }
+      matchState.polling = false;
+      if (!matchState.active || matchState.seq !== seq || matchState.found || matchState.cancelled) return;
+      if (err) { scheduleMatchPoll(seq); return; }
+      if (res && res.status === "matched") { onMatchSuccess(res, seq, false); return; }
+      if (res && res.status === "idle") {
+        try {
+          var j = await xqRpc("xq_match_join", { p_token: MY_TOKEN });
+          if (!matchState.active || matchState.seq !== seq || matchState.found || matchState.cancelled) return;
+          if (j && j.status === "matched") { onMatchSuccess(j, seq, false); return; }
+        } catch (e2) {}
+      }
+      if (Date.now() - matchState.startedAt >= MATCH_TIMEOUT_MS) { finishMatchTimeout(seq); return; }
+      scheduleMatchPoll(seq);
+    }, 1300);
+  }
+  async function finishMatchTimeout(seq) {
+    if (!matchState.active || matchState.seq !== seq || matchState.found) return;
+    matchState.active = false; matchState.seq++;
+    stopMatchTimers();
+    var res = null;
+    try { res = await xqRpc("xq_match_leave", { p_token: MY_TOKEN }); } catch (e) {}
+    if (res && res.status === "matched") { onMatchSuccess(res, null, true); return; }
+    startVirtualMatch();
+  }
+  function onMatchSuccess(res, seq, force) {
+    if (!res || res.status !== "matched" || !res.room) { toast("匹配结果异常，请重试"); return; }
+    if (!force && (!matchState.active || matchState.seq !== seq || matchState.found)) return;
+    matchState.found = true; matchState.active = false; matchState.seq++;
+    stopMatchTimers();
+    var side = res.side === "b" ? "b" : "r";
+    var room = res.room;
+    var oppName = (side === "r" ? room.black_name : room.red_name) || "棋友";
+    var sp = document.getElementById("matchSpinner");
+    if (sp) sp.className = "match-spinner found";
+    var title = document.getElementById("matchTitle");
+    if (title) title.textContent = "匹配成功！";
+    var sub = document.getElementById("matchSub");
+    if (sub) sub.textContent = "对手已就位，马上开始对局";
+    var el = document.getElementById("matchElapsed");
+    if (el) el.style.display = "none";
+    var found = document.getElementById("matchFound");
+    if (found) {
+      found.classList.remove("hidden");
+      found.innerHTML = "对手：<b></b>　你执" + (side === "r" ? "红方" : "黑方");
+      var b = found.querySelector("b"); if (b) b.textContent = oppName;
+    }
+    var btn = document.getElementById("btnCancelMatch");
+    if (btn) btn.style.display = "none";
+    notifyMatchFound();
+    toast("匹配成功！对手：" + oppName);
+    setTimeout(function () {
+      document.getElementById("matchModal").classList.add("hidden");
+      enterMatchedRoom(room, side);
+    }, 1400);
+  }
+  async function cancelQuickMatch() {
+    if (!matchState.active) {
+      document.getElementById("matchModal").classList.add("hidden");
+      return;
+    }
+    matchState.active = false; matchState.cancelled = true; matchState.seq++;
+    stopMatchTimers();
+    var btn = document.getElementById("btnCancelMatch");
+    if (btn) { btn.disabled = true; btn.textContent = "取消中…"; }
+    var res = null;
+    try { res = await xqRpc("xq_match_leave", { p_token: MY_TOKEN }); } catch (e) {}
+    if (btn) { btn.disabled = false; btn.textContent = "取消匹配"; }
+    if (res && res.status === "matched") { onMatchSuccess(res, null, true); return; }
+    document.getElementById("matchModal").classList.add("hidden");
+    toast("已取消匹配");
+  }
+  function enterMatchedRoom(room, side) {
+    if (!room) return;
+    stopOnlineLoop();
+    stopAdminAI(true);
+    online.virtual = null;
+    online.code = room.code;
+    online.side = side === "b" ? "b" : "r";
+    online.room = room;
+    online.seq = (room.state && room.state.seq) || 0;
+    online.pushing = false;
+    setRoomParam(room.code);
+    state.mode = "online";
+    applyRemoteState(room.state, true);
+    resetChatForRoom();
+    startOnlineLoop();
+    toast("匹配成功，你执" + (online.side === "r" ? "红方" : "黑方"));
+  }
+  function startVirtualMatch() {
+    stopOnlineLoop();
+    stopAdminAI(true);
+    var oppName = randomOpponentName();
+    var gid = newGameId();
+    var st = freshOnlineGame();
+    st.gameId = gid;
+    online.virtual = { aiSide: "b", oppName: oppName, gameId: gid, reported: false };
+    online.code = "match";
+    online.side = "r";
+    online.seq = 0;
+    online.pushing = false;
+    online.room = {
+      code: "match", state: st,
+      red_token: MY_TOKEN, red_name: (GUEST && GUEST.name) || "我",
+      black_token: "opponent", black_name: oppName
+    };
+    setRoomParam(null);
+    state.mode = "online";
+    applyRemoteState(st, true);
+    clearChatState();
+    renderOnlineUI();
+    document.getElementById("matchModal").classList.add("hidden");
+    toast("匹配成功，你执红方");
+    ensureAudio();
+    sfx("match");
+    if (navigator.vibrate) { try { navigator.vibrate([180, 90, 180]); } catch (e) {} }
+  }
+  function scheduleVirtualAI() {
+    if (!online.virtual || state.mode !== "online" || state.status !== "playing") return;
+    if (state.turn !== online.virtual.aiSide) return;
+    var gen = state.gen;
+    state.thinking = true;
+    state.check = isKingAttacked(state.board, state.turn);
+    updateUI();
+    var rating = PROFILE ? PROFILE.rating : 1000;
+    var depth = rating < 1150 ? 1 : (rating < 1450 ? 2 : 3);
+    var delay = 900 + Math.floor(Math.random() * 1700);
+    setTimeout(function () {
+      if (gen !== state.gen || state.status !== "playing" || state.mode !== "online" || !online.virtual) return;
+      if (state.turn !== online.virtual.aiSide) return;
+      state.thinking = false;
+      var mv = findBestMove(state.board, state.turn, depth);
+      if (!mv) {
+        state.status = "over"; state.winner = "r"; state.reason = "困毙";
+        updateUI();
+        reportVirtualResult();
+        return;
+      }
+      playMove(mv.from, mv.to);
+    }, delay);
+  }
+  async function reportVirtualResult() {
+    if (!online.virtual || online.virtual.reported) return;
+    var gid = online.virtual.gameId;
+    if (!gid) return;
+    online.virtual.reported = true;
+    var key = "ai:" + gid;
+    if (reportedGames[key]) return;
+    reportedGames[key] = true;
+    try {
+      var res = await xqRpc("xq_report_result", {
+        p_token: MY_TOKEN, p_mode: "ai", p_game_key: gid, p_winner: state.winner || "b"
+      });
+      handleReportResponse(res, key);
+    } catch (e) {
+      delete reportedGames[key];
+    }
+  }
+  function maybeReportOnlineResult() {
+    if (state.mode !== "online" || online.virtual || !online.code || !online.room || !online.room.state) return;
+    if (state.status !== "over") return;
+    var roomSt = online.room.state;
+    if (roomSt.status !== "over" || !roomSt.winner) return;
+    var gid = roomSt.gameId || "legacy";
+    var key = "room:" + online.code + ":" + gid;
+    if (reportedGames[key]) return;
+    reportedGames[key] = true;
+    xqRpc("xq_report_result", { p_token: MY_TOKEN, p_mode: "room", p_room_code: online.code }).then(function (res) {
+      if (res && res.rated) handleReportResponse(res, key);
+    }).catch(function () { delete reportedGames[key]; });
+  }
+  function handleReportResponse(res, key) {
+    if (!res || !res.rated) return;
+    if (res.profile) applyProfile(res.profile);
+    var delta = Number(res.delta || 0);
+    var note = delta > 0 ? ("段位积分 +" + delta) : (delta < 0 ? ("段位积分 " + delta) : (res.outcome === "win" ? "本局获胜" : "本局落败"));
+    var sub = document.getElementById("resultSub");
+    if (sub && state.status === "over" && sub.textContent.indexOf("段位") < 0) sub.textContent += " · " + note;
+    toast(note + " · " + tierInfo(PROFILE ? PROFILE.rating : 1000).name + " " + (PROFILE ? PROFILE.rating : ""));
+  }
+
+  // ==================== 排行榜 ====================
+  async function openLeaderboard() {
+    document.getElementById("leaderboardModal").classList.remove("hidden");
+    await loadLeaderboard();
+  }
+  async function loadLeaderboard() {
+    var listEl = document.getElementById("leaderboardList");
+    var meEl = document.getElementById("leaderboardMe");
+    if (!listEl || !meEl) return;
+    listEl.innerHTML = '<div class="leaderboard-empty">加载中…</div>';
+    try {
+      var res = await xqRpc("xq_leaderboard", { p_token: MY_TOKEN || null, p_limit: 50 });
+      var list = (res && res.list) || [];
+      if (!list.length) {
+        listEl.innerHTML = '<div class="leaderboard-empty">还没有上榜玩家，下完一局就能上榜</div>';
+      } else {
+        listEl.innerHTML = "";
+        list.forEach(function (row) {
+          var t = tierInfo(row.rating);
+          var div = document.createElement("div");
+          div.className = "leaderboard-row" + (PROFILE && Number(row.guest_no) === Number(PROFILE.guest_no) ? " me" : "");
+          var rk = document.createElement("span");
+          rk.className = "lb-rank" + (row.rank <= 3 ? " top" + row.rank : "");
+          rk.textContent = String(row.rank);
+          var tr = document.createElement("span");
+          tr.className = "lb-tier"; tr.textContent = t.name;
+          var nm = document.createElement("span");
+          nm.className = "lb-name"; nm.textContent = row.name;
+          var rt = document.createElement("span");
+          rt.className = "lb-rating"; rt.textContent = String(row.rating);
+          var rec = document.createElement("span");
+          rec.className = "lb-record";
+          var rate = row.games > 0 ? Math.round(row.wins * 100 / row.games) : 0;
+          rec.textContent = row.wins + "胜" + row.losses + "负 " + rate + "%";
+          div.appendChild(rk); div.appendChild(tr); div.appendChild(nm); div.appendChild(rt); div.appendChild(rec);
+          listEl.appendChild(div);
+        });
+      }
+      if (res && res.me) {
+        var mt = tierInfo(res.me.rating);
+        meEl.textContent = "我的排名：第 " + res.me.rank + " 名 · " + mt.name + " · " + res.me.rating + " 分（" + res.me.games + " 局 " + res.me.wins + " 胜）";
+      } else {
+        meEl.textContent = PROFILE ? "我的排名：暂未上榜（先完成一局）" : "我的排名：登录并完成一局后上榜";
+      }
+    } catch (e) {
+      listEl.innerHTML = '<div class="leaderboard-empty">排行榜加载失败，请稍后再试</div>';
+      meEl.textContent = "我的排名：—";
+    }
+  }
+
   function updateUserChip() {
     var chip = document.getElementById("userChip");
     if (!chip) return;
-    if (GUEST && GUEST.name) { chip.textContent = GUEST.name; chip.classList.remove("hidden"); }
-    else chip.classList.add("hidden");
+    var p = PROFILE || (GUEST ? normalizeProfile(GUEST) : null);
+    if (p && p.name) {
+      chip.textContent = p.name;
+      chip.title = tierInfo(p.rating).name + " · " + p.rating + " 分（点击登录/绑定邮箱）";
+      chip.classList.remove("hidden");
+    } else chip.classList.add("hidden");
   }
-  function showLoginGate() {
+  function showLoginGate(forBind) {
     var gate = document.getElementById("loginGate");
-    var input = document.getElementById("guestNameInput");
-    if (input) input.value = defaultGuestName();
+    var btn = document.getElementById("btnGuestLogin");
+    if (btn) btn.textContent = (GUEST && GUEST.token) ? "以当前游客身份继续" : "游客登录";
+    setEmailMsg("", "");
+    if (forBind && PROFILE && PROFILE.email_bound) {
+      setEmailMsg("当前账号已绑定邮箱：" + (PROFILE.email || ""), "ok");
+    }
+    var emailInput = document.getElementById("emailInput");
+    if (emailInput && forBind && PROFILE && PROFILE.email && !emailInput.value) emailInput.value = PROFILE.email;
     if (gate) gate.classList.remove("hidden");
+    if (forBind && emailInput) setTimeout(function () { emailInput.focus(); }, 80);
   }
   function hideLoginGate() {
     var gate = document.getElementById("loginGate");
     if (gate) gate.classList.add("hidden");
   }
-  function doGuestLogin() {
-    var input = document.getElementById("guestNameInput");
-    var name = input ? String(input.value || "").trim() : "";
-    if (name.length > 12) name = name.slice(0, 12);
-    if (!name) name = defaultGuestName();
-    if (!MY_TOKEN) MY_TOKEN = getMyToken();
-    GUEST = { token: MY_TOKEN, name: name };
-    saveGuest(GUEST);
-    updateUserChip();
-    hideLoginGate();
-    stopOnlineLoop();
-    stopAdminAI(true);
-    online.code = null; online.side = null; online.room = null; online.seq = 0; online.pushing = false;
-    state.mode = "online";
-    resetGame();
-    if (pendingRoom) {
-      var code = pendingRoom; pendingRoom = null;
-      document.getElementById("roomInput").value = code;
-      joinRoom(code);
-    } else {
-      toast("欢迎，" + name + "！创建房间或输入好友的 4 位房间码");
+  async function doGuestLogin() {
+    if (GUEST && GUEST.token) {
+      hideLoginGate();
+      try { await syncProfile(true); } catch (e) {}
+      return;
+    }
+    var btn = document.getElementById("btnGuestLogin");
+    if (btn) { btn.disabled = true; btn.textContent = "登录中…"; }
+    try {
+      if (!MY_TOKEN) MY_TOKEN = getMyToken();
+      var prof = await xqRpc("xq_guest_login", { p_token: MY_TOKEN });
+      applyProfile(prof);
+      hideLoginGate();
+      setEmailMsg("", "");
+      stopOnlineLoop();
+      stopAdminAI(true);
+      online.code = null; online.side = null; online.room = null; online.seq = 0; online.pushing = false; online.virtual = null;
+      state.mode = "online";
+      resetGame();
+      toast("欢迎，" + prof.name + "！");
+      if (pendingRoom) {
+        var code = pendingRoom; pendingRoom = null;
+        var ri = document.getElementById("roomInput"); if (ri) ri.value = code;
+        joinRoom(code);
+      }
+    } catch (e) {
+      setEmailMsg("游客登录失败，请检查网络后重试", "err");
+      toast("游客登录失败，请检查网络");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "游客登录"; }
     }
   }
-  function logoutGuest() {
-    if (!confirm("退出当前访客身份？")) return;
-    stopOnlineLoop();
-    stopAdminAI(true);
-    online.code = null; online.side = null; online.room = null; online.seq = 0; online.pushing = false;
-    setRoomParam(null);
-    clearGuest();
-    GUEST = null;
-    try { MY_TOKEN = randomToken(); localStorage.setItem("xq_token", MY_TOKEN); } catch (e) { MY_TOKEN = randomToken(); }
-    updateUserChip();
-    state.mode = "online";
-    resetGame();
-    showLoginGate();
+  function openAccountGate() {
+    if (state.mode === "online" && online.code && !online.virtual && (online.side === "r" || online.side === "b")) {
+      toast("对局中请先完成本局，再登录或绑定邮箱");
+      return;
+    }
+    showLoginGate(true);
   }
 
   // ==================== 管理员玩赖模式 ====================
@@ -2189,7 +2911,10 @@
     updateUI();
     playEndSound(me, "管理员胜利");
     toast("管理员出手：直接获胜");
-    if (state.mode === "online") onlinePushState();
+    if (state.mode === "online") {
+      if (online.virtual) reportVirtualResult();
+      else onlinePushState();
+    }
   }
   function adminClearNow() {
     var me = adminCheckReady();
@@ -2225,7 +2950,13 @@
     else playMoveSound(true, state.check);
     if (state.status === "over") toast("敌方棋子已清空，只剩老将，已形成" + state.reason);
     else toast("敌方棋子已清空，只剩老将，继续下棋");
-    if (state.mode === "online") { onlinePushState(); return; }
+    if (state.mode === "online") {
+      if (online.virtual) {
+        if (state.status === "over") reportVirtualResult();
+        else if (state.turn === online.virtual.aiSide) scheduleVirtualAI();
+      } else onlinePushState();
+      return;
+    }
     if (state.mode === "ai" && state.status === "playing" && state.turn === state.aiColor) scheduleAI();
   }
 
@@ -2320,7 +3051,13 @@
     if (state.status === "over") playEndSound(state.winner, state.reason);
     else playMoveSound(soundKind === "capture", state.check);
     toast(msg + (state.status === "over" ? "，形成" + state.reason : ""));
-    if (state.mode === "online") { onlinePushState(); return; }
+    if (state.mode === "online") {
+      if (online.virtual) {
+        if (state.status === "over") reportVirtualResult();
+        else if (state.turn === online.virtual.aiSide) scheduleVirtualAI();
+      } else onlinePushState();
+      return;
+    }
     if (state.mode === "ai" && state.status === "playing" && state.turn === state.aiColor) scheduleAI();
   }
   function adminDeletePiece(idx) {
@@ -2727,10 +3464,35 @@
       if (audioSettings.enabled) { ensureAudio(); sfx("move"); }
     });
     document.getElementById("btnGuestLogin").addEventListener("click", doGuestLogin);
-    document.getElementById("guestNameInput").addEventListener("keydown", function (e) {
-      if (e.key === "Enter") doGuestLogin();
+    document.getElementById("userChip").addEventListener("click", openAccountGate);
+    var btnEmailBind = document.getElementById("btnEmailBind");
+    if (btnEmailBind) btnEmailBind.addEventListener("click", openAccountGate);
+    var btnSendCode = document.getElementById("btnSendCode");
+    if (btnSendCode) btnSendCode.addEventListener("click", sendEmailCode);
+    var btnEmailLogin = document.getElementById("btnEmailLogin");
+    if (btnEmailLogin) btnEmailLogin.addEventListener("click", emailLogin);
+    var emailCodeInput = document.getElementById("emailCodeInput");
+    if (emailCodeInput) emailCodeInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); emailLogin(); }
     });
-    document.getElementById("userChip").addEventListener("click", logoutGuest);
+    var emailInput = document.getElementById("emailInput");
+    if (emailInput) emailInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); sendEmailCode(); }
+    });
+    var btnQuickMatch = document.getElementById("btnQuickMatch");
+    if (btnQuickMatch) btnQuickMatch.addEventListener("click", startQuickMatch);
+    var btnCancelMatch = document.getElementById("btnCancelMatch");
+    if (btnCancelMatch) btnCancelMatch.addEventListener("click", cancelQuickMatch);
+    var btnLeaderboard = document.getElementById("btnLeaderboard");
+    if (btnLeaderboard) btnLeaderboard.addEventListener("click", openLeaderboard);
+    var btnLeaderboardClose = document.getElementById("btnLeaderboardClose");
+    if (btnLeaderboardClose) btnLeaderboardClose.addEventListener("click", function () {
+      document.getElementById("leaderboardModal").classList.add("hidden");
+    });
+    var leaderboardModal = document.getElementById("leaderboardModal");
+    if (leaderboardModal) leaderboardModal.addEventListener("click", function (e) {
+      if (e.target === this) this.classList.add("hidden");
+    });
 
     document.getElementById("btnAdmin").addEventListener("click", openAdminLogin);
     document.getElementById("btnAdminConfirm").addEventListener("click", submitAdminPass);
@@ -2790,8 +3552,9 @@
       if (state.mode === "online") {
         stopOnlineLoop();
         stopAdminAI(true);
-        online.code = null; online.side = null; online.room = null; online.seq = 0; online.pushing = false;
+        online.code = null; online.side = null; online.room = null; online.seq = 0; online.pushing = false; online.virtual = null;
         setRoomParam(null);
+        document.getElementById("matchModal").classList.add("hidden");
       }
       state.mode = mode;
       resetGame();
@@ -2832,16 +3595,22 @@
   renderAudioUI();
   bindEvents();
   resizeCanvas();
+  renderProfileUI();
   updateUserChip();
   state.mode = "online";
   resetGame();
   if (GUEST) {
     hideLoginGate();
-    if (pendingRoom) {
-      var autoCode = pendingRoom; pendingRoom = null;
-      document.getElementById("roomInput").value = autoCode;
-      joinRoom(autoCode);
-    }
+    (async function () {
+      try { await syncProfile(true); } catch (e) {}
+      renderProfileUI();
+      updateUserChip();
+      if (pendingRoom) {
+        var autoCode = pendingRoom; pendingRoom = null;
+        var ri = document.getElementById("roomInput"); if (ri) ri.value = autoCode;
+        joinRoom(autoCode);
+      }
+    })();
   } else {
     showLoginGate();
   }
